@@ -1,8 +1,21 @@
+"use client";
 import Nav from "@/components/dashboard/common/Nav";
 import Sidebar from "@/components/dashboard/common/Sidabar";
+import { useUser } from "@/context/user.context";
+import { Box, CircularProgress } from "@mui/material";
 import { ReactNode } from "react";
 
 const DashboardLayout = ({ children }: { children: ReactNode }) => {
+  const { loading } = useUser();
+
+  if (loading) {
+    return (
+      <Box className="h-screen flex justify-center items-center">
+        <CircularProgress />
+      </Box>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
       <Nav />

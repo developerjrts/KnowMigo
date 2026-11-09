@@ -7,9 +7,12 @@ import express, {
 import connectDB from "./configs/db.js";
 import cors from "cors";
 import router from "./router/router.js";
+import cookieParser from "cookie-parser";
 
 const app: Application = express();
 const port: Number = Number(process.env.PORT);
+
+app.use(cookieParser());
 
 app.use(
   cors({

@@ -5,9 +5,20 @@ import PersonSearchRoundedIcon from "@mui/icons-material/PersonSearchRounded";
 import AddTaskRoundedIcon from "@mui/icons-material/AddTaskRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import { useUser } from "@/context/user.context";
 
 const Welcome = () => {
   const pendingRequests = 2;
+
+  const { user } = useUser();
+
+  if (!user) {
+    return (
+      <Box>
+        <Typography>Session expired please sign in again.</Typography>
+      </Box>
+    );
+  }
 
   return (
     <Card
@@ -48,7 +59,7 @@ const Welcome = () => {
               fontSize: { xs: 25, md: 32 },
             }}
           >
-            Welcome back, Rutik 👋
+            Welcome back, {user.name.split(" ")[0]} 👋
           </Typography>
 
           <Typography

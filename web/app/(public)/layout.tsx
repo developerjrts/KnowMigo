@@ -1,6 +1,7 @@
-import React from "react";
-import Nav from "@/components/common/Nav";
+"use client";
 import Footer from "@/components/common/Footer";
+import Nav from "@/components/common/Nav";
+import React from "react";
 
 const PublicPageLayout = ({ children }: { children: React.ReactNode }) => {
   return (

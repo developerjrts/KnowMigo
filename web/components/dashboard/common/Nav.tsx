@@ -1,11 +1,13 @@
 "use client";
 import logoWithText from "@/assets/images/logo-with-text.png";
+import { useUser } from "@/context/user.context";
 import { AppBar, Avatar, IconButton, Toolbar } from "@mui/material";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
 const Nav = () => {
   const router = useRouter();
+  const { user } = useUser();
 
   return (
     <AppBar position="static" sx={{ boxShadow: "none" }}>
@@ -21,7 +23,7 @@ const Nav = () => {
         />
 
         <IconButton>
-          <Avatar />
+          <Avatar src={user?.avatar} />
         </IconButton>
       </Toolbar>
     </AppBar>
