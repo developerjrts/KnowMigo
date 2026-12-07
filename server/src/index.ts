@@ -22,7 +22,11 @@ app.use(cookieParser());
 
 app.use(
   cors({
-    origin: ["http://localhost:3000", "https://knowmigo.vercel.app"],
+    origin: [
+      "http://localhost:3000",
+      "https://knowmigo.vercel.app",
+      "https://adminknowmigo.vercel.app/",
+    ],
     credentials: true,
   }),
 );
