@@ -5,6 +5,7 @@ import createSessionCode from "../configs/sessioncode.js";
 import createVerificationToken from "../configs/verification.code.js";
 import sendVerificationEmail from "../utils/verification.mail.js";
 import jwt from "jsonwebtoken";
+import { isProduction } from "../index.js";
 
 export const signIn = async (req: Request, res: Response) => {
   try {
@@ -37,8 +38,9 @@ export const signIn = async (req: Request, res: Response) => {
     res.cookie("session_code", session_code, {
       maxAge: 30 * 24 * 60 * 60 * 1000,
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
+      path: "/",
     });
 
     res.status(201).json({
@@ -73,6 +75,9 @@ export const signUp = async (req: Request, res: Response) => {
     const firstName = name.split(" ")[0];
     const lastName = name.split(" ")[1];
     const avatar = `https://ui-avatars.com/api/?name=${firstName}+${lastName}&background=random&size=128`;
+    const isAdmin =
+      username === process.env.ADMIN_USERNAME &&
+      email === process.env.ADMIN_EMAIL;
 
     const newUser = await userModel.create({
       name,
@@ -80,6 +85,7 @@ export const signUp = async (req: Request, res: Response) => {
       email,
       avatar,
       password: await bcrypt.hash(password, 12),
+      role: isAdmin ? "admin" : "user",
     });
 
     const verificationToken = createVerificationToken(newUser._id.toString());

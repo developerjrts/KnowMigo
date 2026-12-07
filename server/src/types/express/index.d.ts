@@ -1,10 +1,10 @@
+import type { IUser } from "../../models/user.model.ts";
+
 declare global {
   namespace Express {
-    interface User {
-      user: any;
-    }
     interface Request {
-      user?: User;
+      user?: IUser;
+      admin?: IUser;
     }
   }
 }

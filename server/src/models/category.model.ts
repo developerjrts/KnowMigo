@@ -23,7 +23,8 @@ const categorySchema = new mongoose.Schema(
     },
     icon: {
       type: String,
-      default: null,
+      required: true,
+      default: "book-open",
     },
     image: {
       type: String,
@@ -46,7 +47,6 @@ const categorySchema = new mongoose.Schema(
     updatedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
     },
   },
   {

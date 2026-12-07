@@ -12,6 +12,12 @@ import cookieParser from "cookie-parser";
 const app: Application = express();
 const port: Number = Number(process.env.PORT);
 
+export const isProduction = process.env.NODE_ENV === "production";
+
+if (isProduction) {
+  app.set("trust proxy", 1);
+}
+
 app.use(cookieParser());
 
 app.use(

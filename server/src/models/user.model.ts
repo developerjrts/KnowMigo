@@ -1,4 +1,7 @@
-import mongoose from "mongoose";
+import mongoose, {
+  type HydratedDocument,
+  type InferSchemaType,
+} from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
@@ -68,7 +71,7 @@ const userSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
-    deteOfBirth: {
+    dateOfBirth: {
       type: String,
       default: null,
     },
@@ -185,6 +188,8 @@ const userSchema = new mongoose.Schema(
     timestamps: true,
   },
 );
+
+export type IUser = HydratedDocument<InferSchemaType<typeof userSchema>>;
 
 const userModel = mongoose.model("User", userSchema);
 
