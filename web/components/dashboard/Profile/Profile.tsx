@@ -1,3 +1,5 @@
+"use client";
+
 import { Box, Typography } from "@mui/material";
 import ProfileCard from "./ProfileCard";
 import { useUser } from "@/context/user.context";
