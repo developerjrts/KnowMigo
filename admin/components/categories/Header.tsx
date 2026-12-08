@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import CategoryIcon from "@mui/icons-material/Category";
 import { Category } from "@/types/category.type";
 import Heading from "../common/Heading";
+import CategoryMenu from "./CategoryMenu";
 
 interface props {
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -13,6 +14,15 @@ interface props {
 const Header = ({ setOpen }: props) => {
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
+
+  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
 
   useEffect(() => {
     getCategories({ setLoading })
@@ -47,13 +57,18 @@ const Header = ({ setOpen }: props) => {
           >
             Manage Display Order
           </Button>
-          <Button
-            onClick={() => setOpen(true)}
-            variant="contained"
-            color="primary"
-          >
-            + Add Category
+          <Button onClick={handleClick} variant="contained" color="primary">
+            + New Category
           </Button>
+          <CategoryMenu
+            anchorEl={anchorEl}
+            open={open}
+            onClose={handleClose}
+            onSelectCategory={() => {
+              handleClose();
+              setOpen(true);
+            }}
+          />
         </Box>
       </Box>
       <Box className="flex justify-between items-center">

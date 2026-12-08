@@ -28,8 +28,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <AdminProvider>{children}</AdminProvider>
+        <Toaster />
       </body>
-      <Toaster />
     </html>
   );
 }
