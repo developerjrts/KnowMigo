@@ -50,10 +50,10 @@ const Footer = () => {
           </p>
           <a
             className="flex gap-1 text-lg items-center text-[#222] no-underline"
-            href="mailto:developer.jrts@gmail.com"
+            href="mailto:developer@amdevjrts.com"
           >
             <MailIcon />
-            developer.jrts@gmail.com
+            developer@amdevjrts.com
           </a>
         </Box>
         <p className="text-lg text-[#222]">
