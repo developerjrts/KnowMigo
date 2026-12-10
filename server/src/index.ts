@@ -25,7 +25,11 @@ app.use(
     origin: [
       "http://localhost:3000",
       "https://knowmigo.vercel.app",
+      "https://knowmigo.amdevjrts.com",
+      "https://knowmigo.amdevjrts.com/",
       "https://adminknowmigo.vercel.app",
+      "https://admin.knowmigo.amdevjrts.com",
+      "https://admin.knowmigo.amdevjrts.com/",
     ],
     credentials: true,
   }),
