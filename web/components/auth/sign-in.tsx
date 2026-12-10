@@ -14,6 +14,8 @@ import {
 import Image from "next/image";
 import students from "@/assets/images/students.png";
 import signIn from "@/services/auth/signIn.service";
+import { useRouter } from "next/navigation";
+import { useUser } from "@/context/user.context";
 
 const SignIn = () => {
   const [loading, setLoading] = useState(false);
@@ -21,6 +23,9 @@ const SignIn = () => {
     username: "",
     password: "",
   });
+
+  const router = useRouter();
+  const { refreshUser } = useUser();
 
   return (
     <Box className="min-h-screen flex p-2 md:p-10 items-center justify-center">
@@ -63,7 +68,14 @@ const SignIn = () => {
             variant="contained"
             disabled={loading}
             sx={{ textTransform: "none", fontSize: 20 }}
-            onClick={() => signIn({ user, setLoading })}
+            onClick={async () => {
+              const success = await signIn({ user, setLoading });
+
+              if (success) {
+                await refreshUser();
+                router.replace("/dashboard");
+              }
+            }}
           >
             {loading ? (
               <Box className="flex items-center justify-center gap-2">

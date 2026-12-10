@@ -14,41 +14,39 @@ const protectAdmin = async (
   try {
     const session_code = req.cookies?.session_code;
 
-    console.log({ session_code });
-
     if (!session_code) {
-      return res.json({
-        message: "Session expired please sign in again.",
+      return res.status(401).json({
+        message: "Admin session expired. Please sign in again.",
         status: false,
       });
     }
 
     const jwtSecret = process.env.JWT_SECRET;
+
     if (!jwtSecret) {
       return res.status(500).json({
-        message: "JWT secret is not configured",
+        message: "JWT secret is not configured.",
         status: false,
       });
     }
 
     const decode = jwt.verify(session_code, jwtSecret) as JwtPayload;
 
-    const user = await userModel.findById(decode.id);
+    const admin = await userModel.findById(decode.id);
 
-    if (!user) {
-      return res.status(401).json({
-        message: "Invalid session code",
+    if (!admin || admin.role !== "admin") {
+      return res.status(403).json({
+        message: "Admin access denied.",
         status: false,
       });
     }
 
-    req.admin = user;
+    req.admin = admin;
 
     next();
   } catch (error) {
-    console.log(error);
-    res.status(501).json({
-      message: "Something went wrong",
+    return res.status(401).json({
+      message: "Invalid or expired admin session.",
       status: false,
     });
   }

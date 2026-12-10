@@ -2,6 +2,8 @@
 import { signIn } from "@/service/signIn.service";
 import { Box, Button, Card, CircularProgress, TextField } from "@mui/material";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAdmin } from "@/context/admin.context";
 
 const SignIn = () => {
   const [loading, setLoading] = useState(false);
@@ -9,6 +11,9 @@ const SignIn = () => {
     username: "",
     password: "",
   });
+
+  const router = useRouter();
+  const { refreshAdmin } = useAdmin();
 
   return (
     <Box className="flex justify-center text-center items-center min-h-screen">
@@ -41,7 +46,14 @@ const SignIn = () => {
           variant="contained"
           disabled={loading}
           sx={{ textTransform: "none", fontSize: 20 }}
-          onClick={() => signIn({ user, setLoading })}
+          onClick={async () => {
+            const success = await signIn({ user, setLoading });
+
+            if (success) {
+              await refreshAdmin();
+              router.replace("/dashboard");
+            }
+          }}
         >
           {loading ? (
             <Box className="flex items-center justify-center gap-2">

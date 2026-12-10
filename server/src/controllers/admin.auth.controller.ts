@@ -40,7 +40,7 @@ export const login = async (req: Request, res: Response) => {
       httpOnly: true,
       secure: isProduction,
       sameSite: isProduction ? "none" : "lax",
-      domain: isProduction ? "amdevjrts.com" : undefined,
+      domain: isProduction ? ".amdevjrts.com" : undefined,
       path: "/",
     });
 

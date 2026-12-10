@@ -10,10 +10,13 @@ interface Parameter {
   setLoading: (value: boolean) => void;
 }
 
-export const signIn = async ({ user, setLoading }: Parameter) => {
-  if (!user) {
-    alert("All fields are required.");
-    return;
+export const signIn = async ({
+  user,
+  setLoading,
+}: Parameter): Promise<boolean> => {
+  if (!user.username || !user.password) {
+    toast.error("All fields are required.");
+    return false;
   }
 
   setLoading(true);
@@ -21,14 +24,22 @@ export const signIn = async ({ user, setLoading }: Parameter) => {
   try {
     const { data } = await api.post("/auth/admin/login", user);
 
-    console.log(data);
-    toast.success(data.message);
-  } catch (error) {
-    console.log(error);
-    if (isAxiosError(error)) {
-      const errMessage = error.response?.data.message;
-      toast.error(errMessage || "An error occurred while signing in.");
+    if (data.status) {
+      toast.success(data.message || "Signed in successfully.");
+      return true;
     }
+
+    toast.error(data.message || "Sign-in failed.");
+    return false;
+  } catch (error) {
+    if (isAxiosError(error)) {
+      const errMessage = error.response?.data?.message;
+      toast.error(errMessage || "An error occurred while signing in.");
+    } else {
+      toast.error("An unexpected error occurred.");
+    }
+
+    return false;
   } finally {
     setLoading(false);
   }

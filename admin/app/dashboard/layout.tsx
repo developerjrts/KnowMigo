@@ -1,14 +1,23 @@
 "use client";
+
 import Nav from "@/components/common/Nav";
 import Sidebar from "@/components/common/Sidabar";
 import { useAdmin } from "@/context/admin.context";
 import { Box, CircularProgress } from "@mui/material";
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 const DashboardLayout = ({ children }: { children: ReactNode }) => {
-  const { loading } = useAdmin();
+  const { admin, loading } = useAdmin();
+  const router = useRouter();
 
-  if (loading) {
+  useEffect(() => {
+    if (!loading && !admin) {
+      router.replace("/");
+    }
+  }, [loading, admin, router]);
+
+  if (loading || !admin) {
     return (
       <Box className="h-screen flex justify-center items-center">
         <CircularProgress />

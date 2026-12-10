@@ -13,7 +13,7 @@ const protect = async (req: Request, res: Response, next: NextFunction) => {
     console.log({ session_code });
 
     if (!session_code) {
-      return res.json({
+      return res.status(401).json({
         message: "Session expired please sign in again.",
         status: false,
       });
@@ -49,8 +49,8 @@ const protect = async (req: Request, res: Response, next: NextFunction) => {
     next();
   } catch (error) {
     console.log(error);
-    res.status(501).json({
-      message: "Something went wrong",
+    return res.status(401).json({
+      message: "Invalid or expired session. Please sign in again.",
       status: false,
     });
   }

@@ -11,12 +11,13 @@ import {
   useEffect,
   useState,
 } from "react";
-import toast from "react-hot-toast";
+import { isAxiosError } from "axios";
 
 interface Context {
   admin: Admin | null;
   loading: boolean;
   setAdmin: Dispatch<SetStateAction<Admin | null>>;
+  refreshAdmin: () => Promise<void>;
 }
 
 const AdminContext = createContext<Context | undefined>(undefined);
@@ -25,25 +26,29 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const getAdmin = async () => {
+  const refreshAdmin = async () => {
+    setLoading(true);
+
     try {
       const { data } = await api.get("/admin/");
-
-      setAdmin(data.admin);
+      setAdmin(data.admin ?? null);
     } catch (error) {
-      console.log(error);
-      toast.error("Something went wrong.");
+      setAdmin(null);
+
+      if (isAxiosError(error) && error.response?.status !== 401) {
+        console.error("Failed to fetch admin:", error);
+      }
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    getAdmin();
+    refreshAdmin();
   }, []);
 
   return (
-    <AdminContext.Provider value={{ admin, loading, setAdmin }}>
+    <AdminContext.Provider value={{ admin, loading, setAdmin, refreshAdmin }}>
       {children}
     </AdminContext.Provider>
   );

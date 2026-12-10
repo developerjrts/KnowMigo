@@ -15,9 +15,9 @@ export const getUser = async (req: AuthenticatedRequest, res: Response) => {
       });
     }
 
-    res.status(201).json({
+    res.status(200).json({
       user,
-      status: false,
+      status: true,
     });
   } catch (error) {
     console.log(error);

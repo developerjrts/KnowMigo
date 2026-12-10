@@ -11,12 +11,13 @@ import {
   useEffect,
   useState,
 } from "react";
-import toast from "react-hot-toast";
+import { isAxiosError } from "axios";
 
 interface Context {
   user: User | null;
   loading: boolean;
   setUser: Dispatch<SetStateAction<User | null>>;
+  refreshUser: () => Promise<void>;
 }
 
 const UserContext = createContext<Context | undefined>(undefined);
@@ -25,25 +26,29 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const getUser = async () => {
+  const refreshUser = async () => {
+    setLoading(true);
+
     try {
       const { data } = await api.get("/user/");
-
-      setUser(data.user);
+      setUser(data.user ?? null);
     } catch (error) {
-      console.log(error);
-      toast.error("Something went wrong.");
+      setUser(null);
+
+      if (isAxiosError(error) && error.response?.status !== 401) {
+        console.error("Failed to fetch user:", error);
+      }
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    getUser();
+    refreshUser();
   }, []);
 
   return (
-    <UserContext.Provider value={{ user, loading, setUser }}>
+    <UserContext.Provider value={{ user, loading, setUser, refreshUser }}>
       {children}
     </UserContext.Provider>
   );
