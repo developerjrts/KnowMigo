@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import userModel from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import createSessionCode from "../configs/sessioncode.js";
+import { isProduction } from "../index.js";
 
 export const login = async (req: Request, res: Response) => {
   try {
@@ -37,8 +38,10 @@ export const login = async (req: Request, res: Response) => {
     res.cookie("session_code", session_code, {
       maxAge: 30 * 24 * 60 * 60 * 1000,
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
+      domain: isProduction ? "amdevjrts.com" : undefined,
+      path: "/",
     });
 
     res.status(201).json({

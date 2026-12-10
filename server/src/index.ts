@@ -24,16 +24,14 @@ app.use(
   cors({
     origin: [
       "http://localhost:3000",
-      "https://knowmigo.vercel.app",
+      "http://localhost:3001",
       "https://knowmigo.amdevjrts.com",
-      "https://knowmigo.amdevjrts.com/",
-      "https://adminknowmigo.vercel.app",
       "https://admin.knowmigo.amdevjrts.com",
-      "https://admin.knowmigo.amdevjrts.com/",
     ],
     credentials: true,
   }),
 );
+
 app.use(express.json());
 app.use("/api", router);
 

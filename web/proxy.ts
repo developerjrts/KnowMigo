@@ -2,14 +2,19 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export function proxy(request: NextRequest) {
-  const session_code = request.cookies.get("session_code")?.value;
+  const session = request.cookies.get("session_code")?.value;
   const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith("/dashboard") && !session_code) {
+  if (pathname.startsWith("/dashboard") && !session) {
     return NextResponse.redirect(new URL("/auth/sign-in", request.url));
   }
 
-  if (pathname === "/" && session_code) {
+  if (
+    (pathname === "/" ||
+      pathname.startsWith("/auth/sign-in") ||
+      pathname.startsWith("/auth/sign-up")) &&
+    session
+  ) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
