@@ -80,17 +80,17 @@ const NewSubCategory = ({ open, setOpen }: props) => {
           </Box>
           <Divider orientation="horizontal" />
           <Button
-            onClick={() =>
-              createSubCategory({
-                name: categoryName,
-                description,
-                icon,
-                slug,
-                status,
-                setLoading,
-                setOpen,
-              })
-            }
+            // onClick={() =>
+            //   createSubCategory({
+            //     name: categoryName,
+            //     description,
+            //     icon,
+            //     slug,
+            //     status,
+            //     setLoading,
+            //     setOpen,
+            //   })
+            // }
             disabled={loading}
             variant="contained"
           >
