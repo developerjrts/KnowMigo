@@ -1,7 +1,7 @@
 "use client";
 import { signIn } from "@/service/signIn.service";
 import { Box, Button, Card, CircularProgress, TextField } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdmin } from "@/context/admin.context";
 
@@ -13,7 +13,13 @@ const SignIn = () => {
   });
 
   const router = useRouter();
-  const { refreshAdmin } = useAdmin();
+  const { refreshAdmin, isLoggedIn } = useAdmin();
+
+  useEffect(() => {
+    if (isLoggedIn) {
+      router.push("/dashboard");
+    }
+  }, [isLoggedIn, router]);
 
   return (
     <Box className="flex justify-center text-center items-center min-h-screen">

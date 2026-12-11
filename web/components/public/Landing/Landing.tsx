@@ -13,12 +13,12 @@ const Landing = () => {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && isLoggedIn) {
+    if (isLoggedIn) {
       router.replace("/dashboard");
     }
   }, [loading, isLoggedIn, router]);
 
-  if (loading || !isLoggedIn) {
+  if (loading) {
     return (
       <Box className="h-screen flex justify-center items-center">
         <CircularProgress />
