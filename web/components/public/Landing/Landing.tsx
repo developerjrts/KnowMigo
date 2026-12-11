@@ -9,14 +9,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 const Landing = () => {
-  const { loading, isLoggedIn } = useUser();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (isLoggedIn) {
-      router.replace("/dashboard");
-    }
-  }, [loading, isLoggedIn, router]);
+  const { loading } = useUser();
 
   if (loading) {
     return (

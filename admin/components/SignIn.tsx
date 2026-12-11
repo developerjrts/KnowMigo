@@ -15,12 +15,6 @@ const SignIn = () => {
   const router = useRouter();
   const { refreshAdmin, isLoggedIn } = useAdmin();
 
-  useEffect(() => {
-    if (isLoggedIn) {
-      router.push("/dashboard");
-    }
-  }, [isLoggedIn, router]);
-
   return (
     <Box className="flex justify-center text-center items-center min-h-screen">
       <Card className="p-10 w-[40%] flex flex-col gap-2">
