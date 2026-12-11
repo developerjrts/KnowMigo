@@ -8,16 +8,16 @@ import { ReactNode, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 const DashboardLayout = ({ children }: { children: ReactNode }) => {
-  const { user, loading } = useUser();
+  const { user, loading, isLoggedIn } = useUser();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!loading && !isLoggedIn) {
       router.replace("/auth/sign-in");
     }
-  }, [loading, user, router]);
+  }, [loading, isLoggedIn, router]);
 
-  if (loading || !user) {
+  if (loading || !isLoggedIn) {
     return (
       <Box className="h-screen flex justify-center items-center">
         <CircularProgress />

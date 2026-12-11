@@ -18,6 +18,7 @@ interface Context {
   loading: boolean;
   setUser: Dispatch<SetStateAction<User | null>>;
   refreshUser: () => Promise<void>;
+  isLoggedIn: boolean;
 }
 
 const UserContext = createContext<Context | undefined>(undefined);
@@ -25,6 +26,7 @@ const UserContext = createContext<Context | undefined>(undefined);
 export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const refreshUser = async () => {
     setLoading(true);
@@ -32,8 +34,10 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     try {
       const { data } = await api.get("/user/");
       setUser(data.user ?? null);
+      setIsLoggedIn(!!data.user);
     } catch (error) {
       setUser(null);
+      setIsLoggedIn(false);
 
       if (isAxiosError(error) && error.response?.status !== 401) {
         console.error("Failed to fetch user:", error);
@@ -48,7 +52,9 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   return (
-    <UserContext.Provider value={{ user, loading, setUser, refreshUser }}>
+    <UserContext.Provider
+      value={{ user, loading, setUser, refreshUser, isLoggedIn }}
+    >
       {children}
     </UserContext.Provider>
   );
