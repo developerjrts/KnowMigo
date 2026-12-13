@@ -10,15 +10,18 @@ const ProfileIdentity = ({ user }: Props) => {
     <Stack spacing={1}>
       <Box>
         <Typography
+          component="h1"
           variant="h4"
-          fontWeight={750}
           color="#172554"
-          sx={{ fontSize: { xs: "1.4rem", sm: "2rem" } }}
+          sx={{
+            fontWeight: 750,
+            fontSize: { xs: "1.4rem", sm: "2rem" },
+          }}
         >
           {user.name}
         </Typography>
 
-        <Typography color="text.secondary" fontSize={14}>
+        <Typography component="span" color="text.secondary" sx={{ fontSize: 14 }}>
           @{user.username}
         </Typography>
       </Box>

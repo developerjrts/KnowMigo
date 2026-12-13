@@ -42,19 +42,24 @@ const SocialLinksCard = ({ socialLinks }: Props) => {
       icon={<LanguageIcon />}
     >
       {links.length ? (
-        <Box display="flex" flexDirection="column" gap={2}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {links.map((link) => (
-            <Box key={link.label} display="flex" alignItems="center" gap={1.5}>
-              <Box color="#2563EB">{link.icon}</Box>
+            <Box
+              key={link.label}
+              sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
+            >
+              <Box sx={{ color: "#2563EB" }}>{link.icon}</Box>
 
               <Link
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 underline="hover"
-                color="#334155"
-                fontWeight={600}
-                sx={{ overflowWrap: "anywhere" }}
+                sx={{
+                  color: "#334155",
+                  fontWeight: 600,
+                  overflowWrap: "anywhere",
+                }}
               >
                 {link.label}
               </Link>
