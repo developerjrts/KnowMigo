@@ -39,15 +39,14 @@ export const signIn = async (req: Request, res: Response) => {
       maxAge: 30 * 24 * 60 * 60 * 1000,
       httpOnly: true,
       secure: isProduction,
-      sameSite: isProduction ? "none" : "lax",
+      sameSite: "lax",
       path: "/",
-      domain: ".amdevjrts.com",
+      domain: isProduction ? ".amdevjrts.com" : undefined,
     });
 
-    res.status(201).json({
+    return res.status(200).json({
       message: "Signed In",
       status: true,
-      session_code,
     });
   } catch (error) {
     console.log(error);
