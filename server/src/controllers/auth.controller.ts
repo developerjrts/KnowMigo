@@ -41,6 +41,7 @@ export const signIn = async (req: Request, res: Response) => {
       secure: isProduction,
       sameSite: isProduction ? "none" : "lax",
       path: "/",
+      domain: ".amdevjrts.com",
     });
 
     res.status(201).json({
