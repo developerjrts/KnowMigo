@@ -10,6 +10,8 @@ const createSkill = async ({
   slug,
   status,
   setLoading,
+  category,
+  subCategory,
   setOpen,
 }: {
   name: string;
@@ -17,6 +19,8 @@ const createSkill = async ({
   icon: string;
   slug: string;
   status: boolean;
+  category: string;
+  subCategory: string;
   setLoading: Dispatch<SetStateAction<boolean>>;
   setOpen: Dispatch<SetStateAction<boolean>>;
 }) => {
@@ -28,7 +32,9 @@ const createSkill = async ({
       description,
       icon,
       slug,
-      status,
+      category,
+      subCategory,
+      status: status ? "approved" : "pending",
     });
 
     toast.success(data.message || "Skill created successfully");
@@ -39,6 +45,8 @@ const createSkill = async ({
       const errMessage = error.response?.data?.message || "An error occurred";
       toast.error(errMessage);
     }
+  } finally {
+    setLoading(false)
   }
 };
 

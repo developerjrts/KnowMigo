@@ -7,6 +7,7 @@ interface Params {
   description: string;
   icon: string;
   slug: string;
+  category: string;
   status: boolean;
   setLoading: React.Dispatch<React.SetStateAction<boolean>>;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -17,6 +18,7 @@ const createSubCategory = async ({
   description,
   icon,
   slug,
+  category,
   status,
   setLoading,
   setOpen,
@@ -25,11 +27,12 @@ const createSubCategory = async ({
   try {
     console.log(status ? "active" : "inactive");
 
-    const { data } = await api.post("/categories/create/subcategory", {
+    const { data } = await api.post("/subcategories/create", {
       name: name,
       description: description,
       icon: icon,
       slug: slug,
+      category,
       status: status ? "active" : "inactive",
     });
 

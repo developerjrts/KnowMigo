@@ -2,6 +2,7 @@ import userModel from "../models/user.model.js";
 import categoryModel from "../models/category.model.js";
 import type { Request, Response } from "express";
 import { log } from "node:console";
+import subCategoryModel from "../models/subCategory.model.js";
 
 const VALID_STATUSES = ["active", "inactive", "archived"];
 
@@ -118,10 +119,13 @@ export const getCategories = async (req: Request, res: Response) => {
       categoryModel.countDocuments(filter),
     ]);
 
+    const subCategories = await subCategoryModel.find();
+
     return res.status(200).json({
       status: true,
       message: "Categories fetched successfully.",
       categories,
+      subCategories,
       pagination: {
         total,
         page,

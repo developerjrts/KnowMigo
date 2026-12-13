@@ -1,132 +1,145 @@
 import { User } from "@/types/user.type";
-import { Box, Button, Card, Typography } from "@mui/material";
+import { Avatar, Box, Button, Card, Chip, Typography } from "@mui/material";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import VerifiedIcon from "@mui/icons-material/Verified";
+import { useRouter } from "next/navigation";
 
-interface props {
-  user: User | null;
+interface Props {
+  user: User;
 }
 
-const ProfileCard = ({ user }: props) => {
+const ProfileCard = ({ user }: Props) => {
+  const router = useRouter();
+
   return (
     <Card
       elevation={0}
       sx={{
-        width: "100%",
-        borderRadius: 4,
         border: "1px solid #DBEAFE",
-        background:
-          "linear-gradient(115deg, #FFFFFF 0%, #F0F6FF 65%, #E8F1FF 100%)",
+        borderRadius: 4,
         overflow: "hidden",
-        position: "relative",
+        background: "#FFFFFF",
       }}
     >
-      <Box className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 p-6 md:p-9">
-        <Box className="flex flex-col gap-3 max-w-2xl z-10">
-          <Box className="flex items-center gap-2">
-            {/* <AutoAwesomeRoundedIcon sx={{ color: "#2563EB", fontSize: 19 }} /> */}
-            <Typography
-              sx={{
-                color: "#2563EB",
-                fontSize: 13,
-                fontWeight: 700,
-                letterSpacing: 1,
-                textTransform: "uppercase",
-              }}
-            >
-              Your learning journey
-            </Typography>
-          </Box>
+      {/* Cover */}
+      <Box
+        sx={{
+          height: { xs: 110, sm: 150 },
+          background: user.coverImage
+            ? `url(${user.coverImage}) center/cover`
+            : "linear-gradient(115deg, #123B70, #2563EB, #60A5FA)",
+        }}
+      />
 
-          <Typography
-            variant="h4"
+      <Box sx={{ px: { xs: 2.5, sm: 4 }, pb: 3 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "flex-end",
+            justifyContent: "space-between",
+            gap: 2,
+            mt: -6,
+          }}
+        >
+          <Avatar
+            src={user.avatar || undefined}
+            alt={user.name}
             sx={{
-              fontWeight: 750,
-              color: "#123B70",
-              letterSpacing: "-0.8px",
-              fontSize: { xs: 25, md: 32 },
+              width: 112,
+              height: 112,
+              border: "5px solid white",
+              bgcolor: "#DBEAFE",
+              color: "#2563EB",
+              fontSize: 38,
+              fontWeight: 700,
             }}
           >
-            Welcome back, {user?.name.split(" ")[0] ?? "there"} 👋
-          </Typography>
-
-          <Typography
-            sx={{
-              color: "#64748B",
-              fontSize: { xs: 14, md: 16 },
-              lineHeight: 1.8,
-              maxWidth: 570,
-            }}
-          >
-            Every skill has a story. Share what you know, discover something
-            new, and grow together with your learning community.
-          </Typography>
-
-          <Box
-            className="flex items-center gap-2 mt-2 w-fit rounded-xl px-3 py-2"
-            sx={{
-              backgroundColor: "#FFFFFF",
-              border: "1px solid #DBEAFE",
-            }}
-          >
-            <Box
-              sx={{
-                width: 8,
-                height: 8,
-                borderRadius: "50%",
-                bgcolor: "#F59E0B",
-              }}
-            />
-
-            {/* <ArrowForwardRoundedIcon sx={{ fontSize: 16, color: "#2563EB" }} /> */}
-          </Box>
-        </Box>
-
-        <Box className="flex flex-col gap-3 w-full md:w-auto z-10">
-          <Button
-            variant="contained"
-            // endIcon={<ArrowForwardRoundedIcon />}
-            // startIcon={<PersonSearchRoundedIcon />}
-            sx={{
-              textTransform: "none",
-              fontWeight: 600,
-              fontSize: 14,
-              borderRadius: 2.5,
-              py: 1.5,
-              px: 3,
-              minWidth: 215,
-              boxShadow: "0 4px 12px rgba(37,99,235,0.18)",
-              backgroundColor: "#2563EB",
-              "&:hover": {
-                backgroundColor: "#1D4ED8",
-                boxShadow: "0 6px 16px rgba(37,99,235,0.25)",
-              },
-            }}
-          >
-            Find Learning Partner
-          </Button>
+            {user.name?.charAt(0)?.toUpperCase()}
+          </Avatar>
 
           <Button
             variant="outlined"
-            // startIcon={<AddTaskRoundedIcon />}
+            startIcon={<EditOutlinedIcon />}
+            onClick={() => router.push("/profile/edit")}
             sx={{
+              borderRadius: 2,
               textTransform: "none",
               fontWeight: 600,
-              fontSize: 14,
-              borderRadius: 2.5,
-              py: 1.5,
-              px: 3,
-              minWidth: 215,
-              color: "#123B70",
-              borderColor: "#BFDBFE",
-              backgroundColor: "#FFFFFF",
-              "&:hover": {
-                borderColor: "#2563EB",
-                backgroundColor: "#EFF6FF",
-              },
             }}
           >
-            Offer New Skill
+            Edit Profile
           </Button>
         </Box>
+
+        <div style={{ marginTop: 16 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              flexWrap: "wrap",
+            }}
+          >
+            <h5
+              style={{
+                margin: 0,
+                fontSize: "1.5rem",
+                fontWeight: 800,
+                color: "#172554",
+              }}
+            >
+              {user.name}
+            </h5>
+
+            {user.isVerified && <VerifiedIcon sx={{ color: "#2563EB" }} />}
+          </div>
+
+          <p
+            style={{
+              margin: 0,
+              color: "rgba(0, 0, 0, 0.6)",
+              fontSize: 14,
+            }}
+          >
+            @{user.username}
+          </p>
+
+          <div
+            style={{
+              display: "flex",
+              gap: 8,
+              flexWrap: "wrap",
+              marginTop: 12,
+            }}
+          >
+            <Chip
+              size="small"
+              label={user.accountStatus}
+              color={user.accountStatus === "active" ? "success" : "default"}
+            />
+
+            <Chip
+              size="small"
+              label={
+                user.visibility === "public"
+                  ? "Public Profile"
+                  : "Private Profile"
+              }
+              variant="outlined"
+            />
+
+            <Chip size="small" label={user.role} variant="outlined" />
+          </div>
+
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ mt: 2 }}
+          >
+            {user.email}
+          </Typography>
+        </div>
       </Box>
     </Card>
   );

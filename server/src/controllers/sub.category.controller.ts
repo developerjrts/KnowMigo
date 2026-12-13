@@ -4,8 +4,10 @@ import subCategoryModel from "../models/subCategory.model.js";
 
 export const createSubCategory = async (req: Request, res: Response) => {
   try {
-    const { name, description, icon, slug, status } = req.body;
+    const { name, description, icon, category, slug, status } = req.body;
     const adminId = req?.admin?._id;
+    console.log({ category });
+
     const admin = await userModel.findById(adminId);
 
     if (!admin) {
@@ -23,6 +25,7 @@ export const createSubCategory = async (req: Request, res: Response) => {
       description,
       icon,
       slug,
+      category,
       status,
       createdBy: admin._id,
     });

@@ -12,6 +12,8 @@ import CloseIcon from "@mui/icons-material/Close";
 import React, { useState } from "react";
 import createSkill from "@/service/skills/create.skills";
 import SkillIconPicker from "./IconPicker";
+import SelectCategory from "../categories/SelectCategory";
+import SelectSubCategory from "../categories/SelectSubCategory";
 
 interface props {
   open: boolean;
@@ -22,6 +24,8 @@ const NewSkill = ({ open, setOpen }: props) => {
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState<string>("");
   const [description, setDescription] = useState<string>("");
+  const [category, setCategory] = useState<string>("");
+  const [subCategory, setSubCategory] = useState<string>("");
   const [icon, setIcon] = useState<string>("");
   const [slug, setSlug] = useState<string>("");
   const [status, setStatus] = useState<boolean>(true);
@@ -67,6 +71,14 @@ const NewSkill = ({ open, setOpen }: props) => {
             fullWidth
             rows={4}
           />
+          <SelectCategory category={category} setCategory={setCategory} />
+          <SelectSubCategory
+            setSubCategory={setSubCategory}
+            subCategory={subCategory}
+          />
+          <p>
+            category: {category}, sub-category: {subCategory}
+          </p>
           <SkillIconPicker value={icon} onChange={handleIconChange} />
           <Box className="flex flex-row justify-between items-center gap-4">
             <Box className="flex flex-col">
@@ -87,6 +99,8 @@ const NewSkill = ({ open, setOpen }: props) => {
                 icon,
                 slug,
                 status,
+                category,
+                subCategory,
                 setLoading,
                 setOpen,
               })

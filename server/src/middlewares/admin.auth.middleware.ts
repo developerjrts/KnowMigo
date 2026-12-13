@@ -14,8 +14,6 @@ const protectAdmin = async (
   try {
     const session_code = req.cookies?.session_code;
 
-    console.log({ session_code });
-
     if (!session_code) {
       return res.json({
         message: "Session expired please sign in again.",

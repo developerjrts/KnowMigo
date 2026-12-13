@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "react-hot-toast";
 
 import { AdminProvider } from "@/context/admin.context";
+import { CategoryProvider } from "../context/category.context";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,7 +28,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <AdminProvider>{children}</AdminProvider>
+        <AdminProvider>
+          <CategoryProvider>{children}</CategoryProvider>
+        </AdminProvider>
         <Toaster />
       </body>
     </html>

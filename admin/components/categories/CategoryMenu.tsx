@@ -5,19 +5,21 @@ interface props {
   anchorEl: HTMLElement | null;
   open: boolean;
   onClose: () => void;
-  onSelectCategory: () => void;
+  newCategory: React.Dispatch<React.SetStateAction<boolean>>;
+  newSubCategory: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const CategoryMenu = ({
   anchorEl,
   open,
   onClose,
-  onSelectCategory,
+  newCategory,
+  newSubCategory,
 }: props) => {
   return (
     <Menu anchorEl={anchorEl} open={open} onClose={onClose}>
-      <MenuItem onClick={onSelectCategory}>Category</MenuItem>
-      <MenuItem onClick={onClose}>Subcategory</MenuItem>
+      <MenuItem onClick={() => newCategory(true)}>Category</MenuItem>
+      <MenuItem onClick={() => newSubCategory(true)}>Subcategory</MenuItem>
     </Menu>
   );
 };

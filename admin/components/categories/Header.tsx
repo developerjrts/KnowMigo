@@ -6,14 +6,16 @@ import CategoryIcon from "@mui/icons-material/Category";
 import { Category } from "@/types/category.type";
 import Heading from "../common/Heading";
 import CategoryMenu from "./CategoryMenu";
+import { useCategories } from "../../context/category.context";
 
 interface props {
-  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setOpenNewCategory: React.Dispatch<React.SetStateAction<boolean>>;
+  setOpenNewSubCategory: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const Header = ({ setOpen }: props) => {
+const Header = ({ setOpenNewCategory, setOpenNewSubCategory }: props) => {
   const [loading, setLoading] = useState(false);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const { categories } = useCategories();
 
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -23,18 +25,6 @@ const Header = ({ setOpen }: props) => {
   const handleClose = () => {
     setAnchorEl(null);
   };
-
-  useEffect(() => {
-    getCategories({ setLoading })
-      .then((data) => {
-        if (data) {
-          setCategories(data);
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  }, []);
 
   return (
     <Box className="flex flex-col gap-4">
@@ -64,10 +54,8 @@ const Header = ({ setOpen }: props) => {
             anchorEl={anchorEl}
             open={open}
             onClose={handleClose}
-            onSelectCategory={() => {
-              handleClose();
-              setOpen(true);
-            }}
+            newCategory={setOpenNewCategory}
+            newSubCategory={setOpenNewSubCategory}
           />
         </Box>
       </Box>

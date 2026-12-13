@@ -4,12 +4,14 @@ import categoryRouter from "./category.router.js";
 import userRouter from "./user.router.js";
 import adminRouter from "./admin.router.js";
 import subCategoryRouter from "./sub.category.router.js";
+import skillRouter from "./skill.router.js";
 
 const router = createRouter();
 
 router.use("/auth", authRouter);
 router.use("/user", userRouter);
 router.use("/categories", categoryRouter);
+router.use("/skills", skillRouter);
 router.use("/admin", adminRouter);
 router.use("/subcategories", subCategoryRouter);
 

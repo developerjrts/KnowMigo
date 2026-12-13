@@ -27,8 +27,6 @@ const protect = async (req: Request, res: Response, next: NextFunction) => {
       });
     }
 
-    console.log({ jwtSecret });
-
     const decode = jwt.verify(session_code, jwtSecret) as JwtPayload;
 
     console.log({ decode });
