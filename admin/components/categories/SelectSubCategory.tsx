@@ -1,40 +1,45 @@
+"use client";
+
 import React from "react";
 import { FormControl, Select, MenuItem, InputLabel } from "@mui/material";
-import { useCategories } from "../../context/category.context";
 import type { SelectChangeEvent } from "@mui/material/Select";
-import toast from "react-hot-toast";
 
-interface props {
-  subCategory?: string | undefined;
+import { useCategories } from "../../context/category.context";
+
+interface SelectSubCategoryProps {
+  subCategory?: string;
   setSubCategory?: React.Dispatch<React.SetStateAction<string>>;
 }
 
-const SelectSubCategory = ({ subCategory, setSubCategory }: props) => {
+const SelectSubCategory = ({
+  subCategory = "",
+  setSubCategory,
+}: SelectSubCategoryProps) => {
   const { subCategories } = useCategories();
 
-  const handleChange = (event: SelectChangeEvent) => {
-    setSubCategory(event.target.value as string);
-    toast.success(event.target.value);
+  const handleChange = (event: SelectChangeEvent<string>) => {
+    const value = event.target.value;
+
+    setSubCategory?.(value);
   };
 
   return (
     <FormControl fullWidth>
-      <FormControl fullWidth>
-        <InputLabel id="demo-simple-select-label">Sub-Category</InputLabel>
-        <Select
-          labelId="demo-simple-select-label"
-          id="demo-simple-select"
-          value={subCategory}
-          label="Sub-Category"
-          onChange={handleChange}
-        >
-          {subCategories.map((category, i) => (
-            <MenuItem key={i} value={category._id}>
-              {category.name}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+      <InputLabel id="subcategory-select-label">Sub-Category</InputLabel>
+
+      <Select
+        labelId="subcategory-select-label"
+        id="subcategory-select"
+        value={subCategory}
+        label="Sub-Category"
+        onChange={handleChange}
+      >
+        {subCategories.map((subCategory) => (
+          <MenuItem key={subCategory._id} value={subCategory._id}>
+            {subCategory.name}
+          </MenuItem>
+        ))}
+      </Select>
     </FormControl>
   );
 };
