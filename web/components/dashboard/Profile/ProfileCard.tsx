@@ -61,7 +61,7 @@ const ProfileCard = ({ user }: Props) => {
           <Button
             variant="outlined"
             startIcon={<EditOutlinedIcon />}
-            onClick={() => router.push("/profile/edit")}
+            onClick={() => router.push("/dashboard/profile/edit")}
             sx={{
               borderRadius: 2,
               textTransform: "none",
@@ -132,11 +132,7 @@ const ProfileCard = ({ user }: Props) => {
             <Chip size="small" label={user.role} variant="outlined" />
           </div>
 
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ mt: 2 }}
-          >
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
             {user.email}
           </Typography>
         </div>

@@ -75,7 +75,7 @@ const ProfileCompletionCard = ({ user, compact = false }: Props) => {
             <Button
               size="small"
               endIcon={<ArrowForwardRoundedIcon />}
-              onClick={() => router.push("/profile/edit")}
+              onClick={() => router.push("/dashboard/profile/edit")}
               sx={{
                 textTransform: "none",
                 fontWeight: 700,
