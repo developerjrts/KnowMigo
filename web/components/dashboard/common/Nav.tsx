@@ -23,7 +23,7 @@ const Nav = () => {
         />
 
         <IconButton>
-          <Avatar src={user?.avatar} />
+          <Avatar src={user?.avatar ?? undefined} />
         </IconButton>
       </Toolbar>
     </AppBar>

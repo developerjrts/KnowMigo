@@ -6,14 +6,12 @@ import GitHub from "@mui/icons-material/GitHub";
 import LinkedIn from "@mui/icons-material/LinkedIn";
 import Language from "@mui/icons-material/Language";
 import Instagram from "@mui/icons-material/Instagram";
-import XIcon from "@mui/icons-material/X";
 
 export interface SocialLinksData {
   github: string;
   linkedin: string;
   portfolio: string;
   instagram: string;
-  twitter: string;
 }
 
 interface SocialLinksSectionProps {
@@ -27,59 +25,42 @@ const SocialLinksSection = ({
   onChange,
   errors = {},
 }: SocialLinksSectionProps) => {
-  const fields: {
-    name: keyof SocialLinksData;
-    label: string;
-    placeholder: string;
-    icon: React.ReactNode;
-  }[] = [
+  const fields = [
     {
-      name: "github",
+      name: "github" as const,
       label: "GitHub",
       placeholder: "https://github.com/username",
       icon: <GitHub />,
     },
     {
-      name: "linkedin",
+      name: "linkedin" as const,
       label: "LinkedIn",
       placeholder: "https://linkedin.com/in/username",
       icon: <LinkedIn />,
     },
     {
-      name: "portfolio",
+      name: "portfolio" as const,
       label: "Portfolio",
       placeholder: "https://yourwebsite.com",
       icon: <Language />,
     },
     {
-      name: "instagram",
+      name: "instagram" as const,
       label: "Instagram",
       placeholder: "https://instagram.com/username",
       icon: <Instagram />,
-    },
-    {
-      name: "twitter",
-      label: "X (Twitter)",
-      placeholder: "https://x.com/username",
-      icon: <XIcon />,
     },
   ];
 
   return (
     <Box className="w-full space-y-5">
       <Box className="space-y-1">
-        <Typography
-          variant="h6"
-          sx={{
-            fontWeight: 700,
-          }}
-        >
+        <Typography variant="h6" sx={{ fontWeight: 700 }}>
           Social links
         </Typography>
 
         <Typography variant="body2" color="text.secondary">
-          Connect your social profiles and let others explore your work. All
-          links are optional.
+          Connect your social profiles. All links are optional.
         </Typography>
       </Box>
 

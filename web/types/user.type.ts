@@ -18,6 +18,16 @@ export interface SocialLinks {
   portfolio: string;
 }
 
+export interface SkillReference {
+  _id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  category?: string;
+}
+
+export type UserSkill = string | SkillReference;
+
 export interface Stats {
   sessionCompleted: number;
   sessionTaught: number;
@@ -33,19 +43,24 @@ export interface User {
   email: string;
   role: "user" | "admin" | string;
   isVerified: boolean;
-  avatar: string;
+
+  avatar: string | null;
   coverImage: string | null;
   bio: string;
-  deteOfBirth: Date | null;
-  skillsOffered: string[];
-  skillsWanted: string[];
+  dateOfBirth: string | null;
+
+  skillsOffered: UserSkill[];
+  skillsWanted: UserSkill[];
+
   visibility: "public" | "private" | string;
-  accountStatus: "active" | "inactive" | string;
+  accountStatus: "active" | "suspended" | "deactivated" | string;
+
   education: Education;
   location: Location;
   socialLinks: SocialLinks;
   stats: Stats;
-  createdAt: Date;
-  updatedAt: Date;
+
+  createdAt: string;
+  updatedAt: string;
   __v: number;
 }

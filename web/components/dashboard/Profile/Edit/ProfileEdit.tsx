@@ -1,126 +1,50 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-
-import { Box, Paper, Alert } from "@mui/material";
+import { Alert, Box, Paper } from "@mui/material";
+import toast from "react-hot-toast";
 
 import { useUser } from "@/context/user.context";
 
+import getApprovedSkills, {
+  SkillOption,
+} from "@/services/skills/getApprovedSkills.service";
+
+import updateProfile, {
+  ProfileUpdatePayload,
+} from "@/services/user/updateProfile.service";
+
 import ProfileFormHeader from "./ProfileFormHeader";
-import ProfileAvatar from "./ProfileAvatar";
 import BasicInformation, { BasicInformationData } from "./BasicInformation";
 import AboutSection from "./AboutSection";
 import LocationSection, { LocationData } from "./LocationSection";
 import EducationSection, { EducationData } from "./EducationSection";
-import SkillsSection, { SkillsData, SkillOption } from "./SkillsSection";
+import SkillsSection, { SkillsData } from "./SkillsSection";
 import SocialLinksSection, { SocialLinksData } from "./SocialLinksSection";
 import ProfileFormActions from "./ProfileFormActions";
 
-// Shape based on the existing KnowMigo user structure.
-interface ProfileUser {
-  name: string;
-  username: string;
-  avatar?: string;
-  bio?: string;
+const ProfileEdit = () => {
+  const { user, setUser, loading: userLoading } = useUser();
 
-  education?: {
-    institution?: string;
-    degree?: string;
-    department?: string;
-    graduationYear?: number | string;
-  };
-
-  location?: {
-    city?: string;
-    state?: string;
-    country?: string;
-  };
-
-  skillsOffered?: Array<string | { _id: string }>;
-  skillsWanted?: Array<string | { _id: string }>;
-
-  socialLinks?: {
-    github?: string;
-    linkedIn?: string;
-    instagram?: string;
-    portfolio?: string;
-  };
-
-  headline?: string;
-}
-
-export interface ProfileUpdatePayload {
-  name: string;
-  username: string;
-  bio: string;
-
-  education: {
-    institution: string;
-    degree: string;
-    department: string;
-    graduationYear: string;
-  };
-
-  location: LocationData;
-
-  skillsOffered: string[];
-  skillsWanted: string[];
-
-  socialLinks: {
-    github: string;
-    linkedIn: string;
-    instagram: string;
-    portfolio: string;
-  };
-
-  avatar: File | null;
-}
-
-interface ProfileEditProps {
-  availableSkills: SkillOption[];
-  skillsLoading?: boolean;
-  onSave: (payload: ProfileUpdatePayload) => Promise<void>;
-}
-
-const getSkillIds = (skills: ProfileUser["skillsOffered"]): string[] => {
-  return (
-    skills?.map((skill) => (typeof skill === "string" ? skill : skill._id)) ||
-    []
-  );
-};
-
-const ProfileEdit = ({
-  availableSkills,
-  skillsLoading = false,
-  onSave,
-}: ProfileEditProps) => {
-  const { user } = useUser();
-
-  const profileUser = user as unknown as ProfileUser | null;
-
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [availableSkills, setAvailableSkills] = useState<SkillOption[]>([]);
+  const [skillsLoading, setSkillsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const [isSaving, setIsSaving] = useState(false);
-
-  // Basic Information
   const [basicInfo, setBasicInfo] = useState<BasicInformationData>({
     name: "",
     username: "",
-    headline: "",
+    dateOfBirth: "",
   });
 
-  // About
   const [about, setAbout] = useState("");
 
-  // Location
   const [location, setLocation] = useState<LocationData>({
     country: "",
     state: "",
     city: "",
   });
 
-  // Education
   const [education, setEducation] = useState<EducationData>({
     college: "",
     degree: "",
@@ -130,80 +54,102 @@ const ProfileEdit = ({
     currentlyStudying: false,
   });
 
-  // Skills
   const [skills, setSkills] = useState<SkillsData>({
     teachingSkills: [],
     learningSkills: [],
   });
 
-  // Social Links
   const [socialLinks, setSocialLinks] = useState<SocialLinksData>({
     github: "",
     linkedin: "",
     portfolio: "",
     instagram: "",
-    twitter: "",
   });
 
-  // Initialize form from User Context
+  // Convert either populated skills or plain IDs into IDs.
+  const getSkillIds = (items: Array<string | { _id: string }> = []): string[] =>
+    items.map((item) => (typeof item === "string" ? item : item._id));
+
+  // Fetch approved skills.
   useEffect(() => {
-    if (!profileUser) return;
+    const fetchSkills = async () => {
+      try {
+        setSkillsLoading(true);
+        const result = await getApprovedSkills();
+        setAvailableSkills(result);
+      } catch (err) {
+        console.error("Skills fetch error:", err);
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load approved skills.",
+        );
+      } finally {
+        setSkillsLoading(false);
+      }
+    };
+
+    fetchSkills();
+  }, []);
+
+  // Populate form when user context is ready.
+  useEffect(() => {
+    if (!user) return;
 
     setBasicInfo({
-      name: profileUser.name || "",
-      username: profileUser.username || "",
-      headline: profileUser.headline || "",
+      name: user.name || "",
+      username: user.username || "",
+      dateOfBirth: user.dateOfBirth
+        ? String(user.dateOfBirth).slice(0, 10)
+        : "",
     });
 
-    setAbout(profileUser.bio || "");
+    setAbout(user.bio || "");
 
     setLocation({
-      country: profileUser.location?.country || "",
-      state: profileUser.location?.state || "",
-      city: profileUser.location?.city || "",
+      country: user.location?.country || "",
+      state: user.location?.state || "",
+      city: user.location?.city || "",
     });
 
-    const graduationYear = String(profileUser.education?.graduationYear || "");
+    const graduationYear = user.education?.graduationYear;
 
     setEducation({
-      college: profileUser.education?.institution || "",
-      degree: profileUser.education?.degree || "",
-      branch: profileUser.education?.department || "",
+      college: user.education?.institution || "",
+      degree: user.education?.degree || "",
+      branch: user.education?.department || "",
       currentYear: "",
-      graduationYear,
+      graduationYear: graduationYear != null ? String(graduationYear) : "",
       currentlyStudying:
-        graduationYear !== "" &&
-        Number(graduationYear) >= new Date().getFullYear(),
+        graduationYear != null && graduationYear >= new Date().getFullYear(),
     });
 
     setSkills({
-      teachingSkills: getSkillIds(profileUser.skillsOffered),
-      learningSkills: getSkillIds(profileUser.skillsWanted),
+      teachingSkills: getSkillIds(user.skillsOffered || []),
+      learningSkills: getSkillIds(user.skillsWanted || []),
     });
 
     setSocialLinks({
-      github: profileUser.socialLinks?.github || "",
-      linkedin: profileUser.socialLinks?.linkedIn || "",
-      portfolio: profileUser.socialLinks?.portfolio || "",
-      instagram: profileUser.socialLinks?.instagram || "",
-      twitter: "",
+      github: user.socialLinks?.github || "",
+      linkedin: user.socialLinks?.linkedIn || "",
+      portfolio: user.socialLinks?.portfolio || "",
+      instagram: user.socialLinks?.instagram || "",
     });
   }, [user]);
 
-  // Generic state handlers
   const handleBasicInfoChange = (
     field: keyof BasicInformationData,
     value: string,
   ) => {
-    setBasicInfo((prev) => ({
-      ...prev,
+    setBasicInfo((previous) => ({
+      ...previous,
       [field]: value,
     }));
   };
 
   const handleLocationChange = (field: keyof LocationData, value: string) => {
-    setLocation((prev) => ({
-      ...prev,
+    setLocation((previous) => ({
+      ...previous,
       [field]: value,
     }));
   };
@@ -212,30 +158,30 @@ const ProfileEdit = ({
     field: keyof EducationData,
     value: string | boolean,
   ) => {
-    setEducation((prev) => ({
-      ...prev,
+    setEducation((previous) => ({
+      ...previous,
       [field]: value,
     }));
   };
 
   const handleSkillsChange = (field: keyof SkillsData, value: string[]) => {
-    setSkills((prev) => ({
-      ...prev,
+    setSkills((previous) => ({
+      ...previous,
       [field]: value,
     }));
   };
 
   const handleSocialChange = (field: keyof SocialLinksData, value: string) => {
-    setSocialLinks((prev) => ({
-      ...prev,
+    setSocialLinks((previous) => ({
+      ...previous,
       [field]: value,
     }));
   };
 
-  // Profile completion
   const completionFields = [
     basicInfo.name,
     basicInfo.username,
+    basicInfo.dateOfBirth,
     about,
     location.country,
     location.state,
@@ -246,18 +192,14 @@ const ProfileEdit = ({
     education.graduationYear,
     skills.teachingSkills.length > 0,
     skills.learningSkills.length > 0,
-    avatarFile || profileUser?.avatar,
   ];
 
-  const completedFields = completionFields.filter((field) =>
-    typeof field === "boolean" ? field : Boolean(field),
-  ).length;
+  const completedFields = completionFields.filter(Boolean).length;
 
   const progress = Math.round(
     (completedFields / completionFields.length) * 100,
   );
 
-  // Submit profile
   const handleSubmit = async () => {
     setError("");
 
@@ -276,50 +218,71 @@ const ProfileEdit = ({
       return;
     }
 
+    const graduationYear = education.graduationYear.trim();
+
     const payload: ProfileUpdatePayload = {
       name: basicInfo.name.trim(),
       username: basicInfo.username.trim(),
-      bio: about,
+      bio: about.trim(),
+      dateOfBirth: basicInfo.dateOfBirth || null,
 
       education: {
-        institution: education.college,
-        degree: education.degree,
-        department: education.branch,
-        graduationYear: education.graduationYear,
+        institution: education.college.trim(),
+        degree: education.degree.trim(),
+        department: education.branch.trim(),
+        graduationYear: graduationYear ? Number(graduationYear) : null,
       },
 
-      location,
+      location: {
+        city: location.city.trim(),
+        state: location.state.trim(),
+        country: location.country.trim(),
+      },
 
       skillsOffered: skills.teachingSkills,
       skillsWanted: skills.learningSkills,
 
       socialLinks: {
-        github: socialLinks.github,
-        linkedIn: socialLinks.linkedin,
-        instagram: socialLinks.instagram,
-        portfolio: socialLinks.portfolio,
+        github: socialLinks.github.trim(),
+        linkedIn: socialLinks.linkedin.trim(),
+        instagram: socialLinks.instagram.trim(),
+        portfolio: socialLinks.portfolio.trim(),
       },
-
-      avatar: avatarFile,
     };
 
     try {
       setIsSaving(true);
 
-      await onSave(payload);
+      const updatedUser = await updateProfile(payload);
+
+      setUser(updatedUser);
+
+      toast.success("Profile updated successfully.");
     } catch (err) {
       console.error("Profile update error:", err);
 
-      setError(
-        err instanceof Error ? err.message : "Unable to update your profile.",
-      );
+      const message =
+        err instanceof Error ? err.message : "Unable to update your profile.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setIsSaving(false);
     }
   };
 
-  if (!profileUser) {
-    return null;
+  if (userLoading) {
+    return <Box className="p-6">Loading your profile...</Box>;
+  }
+
+  if (!user) {
+    return (
+      <Box className="p-6">
+        <Alert severity="error">
+          Unable to load your profile. Please sign in again.
+        </Alert>
+      </Box>
+    );
   }
 
   return (
@@ -338,12 +301,6 @@ const ProfileEdit = ({
             title="Edit your profile"
             description="Update your information and let the community know more about you."
             progress={progress}
-          />
-
-          <ProfileAvatar
-            name={basicInfo.name}
-            image={profileUser.avatar}
-            onChange={setAvatarFile}
           />
 
           <BasicInformation

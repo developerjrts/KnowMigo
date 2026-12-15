@@ -62,3 +62,42 @@ export const createSkill = async (req: Request, res: Response) => {
     });
   }
 };
+
+export const getApprovedSkills = async (req: Request, res: Response) => {
+  try {
+    const skills = await skillModel
+      .find({ status: "approved" })
+      .select("_id name category")
+      .populate({
+        path: "category",
+        select: "name",
+      })
+      .sort({ name: 1 });
+
+    const formattedSkills = skills.map((skill) => {
+      const category = skill.category as unknown as {
+        _id: string;
+        name: string;
+      } | null;
+
+      return {
+        _id: skill._id.toString(),
+        name: skill.name,
+        categoryName: category?.name ?? "Uncategorized",
+      };
+    });
+
+    return res.status(200).json({
+      status: true,
+      message: "Approved skills fetched successfully.",
+      skills: formattedSkills,
+    });
+  } catch (error) {
+    console.error("Get approved skills error:", error);
+
+    return res.status(500).json({
+      status: false,
+      message: "Unable to fetch approved skills.",
+    });
+  }
+};

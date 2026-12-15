@@ -1,5 +1,6 @@
 "use client";
 
+import { useUser } from "@/context/user.context";
 import { Box, Typography, LinearProgress, Avatar } from "@mui/material";
 
 interface ProfileFormHeaderProps {
@@ -15,12 +16,18 @@ const ProfileFormHeader = ({
   progress = 0,
   showProgress = true,
 }: ProfileFormHeaderProps) => {
+  const { user } = useUser();
+
   return (
     <Box className="w-full space-y-5">
-      <Box className="flex items-start gap-3">
-        <Box className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400">
-          <Avatar />
-        </Box>
+      <Box className="flex items-center gap-3">
+        <Avatar
+          sx={{
+            width: 80,
+            height: 80,
+          }}
+          src={user?.avatar ?? undefined}
+        />
 
         <Box className="flex-1">
           <Typography variant="h5" className="font-bold tracking-tight">

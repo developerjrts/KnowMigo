@@ -8,10 +8,10 @@ interface Props {
   user: User;
 }
 
-const formatDate = (date: Date | null | undefined) => {
+const formatDate = (date: Date | string | null | undefined) => {
   if (!date) return "Not provided";
 
-  const parsed = new Date(date);
+  const parsed = typeof date === "string" ? new Date(date) : date;
 
   if (Number.isNaN(parsed.getTime())) return "Not available";
 
@@ -25,7 +25,7 @@ const formatDate = (date: Date | null | undefined) => {
 const AccountDetailsCard = ({ user }: Props) => {
   const details = [
     { label: "Email address", value: user.email },
-    { label: "Date of birth", value: formatDate(user.deteOfBirth) },
+    { label: "Date of birth", value: formatDate(user.dateOfBirth) },
     { label: "Account type", value: user.role },
     { label: "Account status", value: user.accountStatus },
     { label: "Profile visibility", value: user.visibility },

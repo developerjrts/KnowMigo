@@ -16,6 +16,7 @@ const SkillsCard = ({ user }: Props) => {
       subtitle="What this user teaches and wants to learn"
       icon={<LightbulbOutlinedIcon />}
     >
+      {/* Skills I Can Teach */}
       <div style={{ marginBottom: 24 }}>
         <div
           style={{
@@ -29,12 +30,12 @@ const SkillsCard = ({ user }: Props) => {
           <strong style={{ color: "#172554" }}>Skills I Can Teach</strong>
         </div>
 
-        {user.skillsOffered?.length ? (
+        {user.skillsOffered?.length > 0 ? (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {user.skillsOffered.map((skill, index) => (
+            {user.skillsOffered.map((skill) => (
               <Chip
-                key={`${skill}-${index}`}
-                label={skill}
+                key={typeof skill === "string" ? skill : skill._id}
+                label={typeof skill === "string" ? skill : skill.name}
                 sx={{
                   bgcolor: "#EFF6FF",
                   color: "#1D4ED8",
@@ -51,6 +52,7 @@ const SkillsCard = ({ user }: Props) => {
         )}
       </div>
 
+      {/* Skills I Want to Learn */}
       <div>
         <div
           style={{
@@ -64,12 +66,12 @@ const SkillsCard = ({ user }: Props) => {
           <strong style={{ color: "#172554" }}>Skills I Want to Learn</strong>
         </div>
 
-        {user.skillsWanted?.length ? (
+        {user.skillsWanted?.length > 0 ? (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {user.skillsWanted.map((skill, index) => (
+            {user.skillsWanted.map((skill) => (
               <Chip
-                key={`${skill}-${index}`}
-                label={skill}
+                key={typeof skill === "string" ? skill : skill._id}
+                label={typeof skill === "string" ? skill : skill.name}
                 sx={{
                   bgcolor: "#ECFDF5",
                   color: "#047857",
