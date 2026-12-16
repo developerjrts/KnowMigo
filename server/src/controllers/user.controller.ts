@@ -8,6 +8,37 @@ type AuthenticatedRequest = Request & {
   user?: any;
 };
 
+const skillPopulation = [
+  {
+    path: "skillsOffered",
+    select: "name slug description icon category subCategory",
+    populate: [
+      {
+        path: "category",
+        select: "name icon",
+      },
+      {
+        path: "subCategory",
+        select: "name icon",
+      },
+    ],
+  },
+  {
+    path: "skillsWanted",
+    select: "name slug description icon category subCategory",
+    populate: [
+      {
+        path: "category",
+        select: "name icon",
+      },
+      {
+        path: "subCategory",
+        select: "name icon",
+      },
+    ],
+  },
+];
+
 export const getUser = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const user = req.user;
@@ -22,11 +53,31 @@ export const getUser = async (req: AuthenticatedRequest, res: Response) => {
     await user.populate([
       {
         path: "skillsOffered",
-        select: "name slug description category",
+        select: "name slug description icon category subCategory",
+        populate: [
+          {
+            path: "category",
+            select: "name icon",
+          },
+          {
+            path: "subCategory",
+            select: "name icon",
+          },
+        ],
       },
       {
         path: "skillsWanted",
-        select: "name slug description category",
+        select: "name slug description icon category subCategory",
+        populate: [
+          {
+            path: "category",
+            select: "name icon",
+          },
+          {
+            path: "subCategory",
+            select: "name icon",
+          },
+        ],
       },
     ]);
 
@@ -172,14 +223,23 @@ export const updateProfile = async (
         });
       }
 
-      const { institution, degree, department, graduationYear } = education;
+      const {
+        institution,
+        degree,
+        department,
+        graduationYear,
+        currentYear,
+        currentlyStudying,
+      } = education;
 
+      // Validate basic education fields
       if (
         (institution !== undefined && typeof institution !== "string") ||
         (degree !== undefined && typeof degree !== "string") ||
         (department !== undefined && typeof department !== "string") ||
         (graduationYear !== undefined &&
           graduationYear !== null &&
+          graduationYear !== "" &&
           (!Number.isInteger(Number(graduationYear)) ||
             Number(graduationYear) < 1900 ||
             Number(graduationYear) > 2200))
@@ -190,17 +250,62 @@ export const updateProfile = async (
         });
       }
 
+      // Validate current academic year
+      const validAcademicYears = [
+        "",
+        "First Year",
+        "Second Year",
+        "Third Year",
+        "Fourth Year",
+        "Final Year",
+        "Graduated",
+      ];
+
+      if (
+        currentYear !== undefined &&
+        (typeof currentYear !== "string" ||
+          !validAcademicYears.includes(currentYear))
+      ) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid current academic year.",
+        });
+      }
+
+      // Validate studying status
+      if (
+        currentlyStudying !== undefined &&
+        typeof currentlyStudying !== "boolean"
+      ) {
+        return res.status(400).json({
+          status: false,
+          message: "Invalid currently studying value.",
+        });
+      }
+
+      // Update institution, degree and department
       for (const field of ["institution", "degree", "department"] as const) {
         if (education[field] !== undefined) {
           updateData[`education.${field}`] = education[field].trim();
         }
       }
 
+      // Update graduation year
       if (graduationYear !== undefined) {
         updateData["education.graduationYear"] =
           graduationYear === null || graduationYear === ""
             ? null
             : Number(graduationYear);
+      }
+
+      // Update current academic year
+      if (currentYear !== undefined) {
+        updateData["education.currentYear"] = currentYear;
+      }
+
+      // Update studying status
+      if (currentlyStudying !== undefined) {
+        updateData["education.currentlyStudying"] = currentlyStudying;
       }
     }
 

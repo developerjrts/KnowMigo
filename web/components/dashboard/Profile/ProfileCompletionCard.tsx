@@ -1,4 +1,4 @@
-import { User } from "@/types/user.type";
+import type { User } from "@/types/user.type";
 import {
   Box,
   Button,
@@ -15,9 +15,14 @@ import { useRouter } from "next/navigation";
 interface Props {
   user: User;
   compact?: boolean;
+  showAction?: boolean;
 }
 
-const ProfileCompletionCard = ({ user, compact = false }: Props) => {
+const ProfileCompletionCard = ({
+  user,
+  compact = false,
+  showAction = true,
+}: Props) => {
   const router = useRouter();
   const percentage = getProfileCompletion(user);
 
@@ -70,7 +75,7 @@ const ProfileCompletionCard = ({ user, compact = false }: Props) => {
           </Typography>
         )}
 
-        {percentage < 100 && (
+        {showAction && percentage < 100 && (
           <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 2 }}>
             <Button
               size="small"

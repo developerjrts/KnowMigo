@@ -6,11 +6,8 @@ import SchoolOutlined from "@mui/icons-material/SchoolOutlined";
 import PsychologyOutlined from "@mui/icons-material/PsychologyOutlined";
 import LightbulbOutlined from "@mui/icons-material/LightbulbOutlined";
 
-export interface SkillOption {
-  _id: string;
-  name: string;
-  categoryName: string;
-}
+import Icon from "@/components/dashboard/common/Icon";
+import type { SkillOption } from "@/services/skills/getApprovedSkills.service";
 
 export interface SkillsData {
   teachingSkills: string[];
@@ -42,20 +39,13 @@ const SkillsSection = ({
       ? values.learningSkills
       : [],
   };
-  const teachingOptions = availableSkills.filter(
-    (skill) => !values.teachingSkills.includes(skill._id),
+
+  const selectedTeachingSkills = safeSkills.filter((skill) =>
+    safeValues.teachingSkills.includes(skill._id),
   );
 
-  const learningOptions = availableSkills.filter(
-    (skill) => !values.learningSkills.includes(skill._id),
-  );
-
-  const selectedTeachingSkills = availableSkills.filter((skill) =>
-    values.teachingSkills.includes(skill._id),
-  );
-
-  const selectedLearningSkills = availableSkills.filter((skill) =>
-    values.learningSkills.includes(skill._id),
+  const selectedLearningSkills = safeSkills.filter((skill) =>
+    safeValues.learningSkills.includes(skill._id),
   );
 
   return (
@@ -64,13 +54,7 @@ const SkillsSection = ({
       <Box className="space-y-1">
         <Box className="flex items-center gap-2">
           <PsychologyOutlined color="primary" />
-
-          <Typography
-            variant="h6"
-            sx={{
-              fontWeight: 700,
-            }}
-          >
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
             Skills & Interests
           </Typography>
         </Box>
@@ -85,16 +69,8 @@ const SkillsSection = ({
       <Box className="space-y-3 rounded-xl border border-gray-200 p-4 dark:border-gray-700">
         <Box className="flex items-center gap-2">
           <SchoolOutlined color="primary" />
-
           <Box>
-            <Typography
-              sx={{
-                fontWeight: 700,
-              }}
-            >
-              Skills I Can Teach
-            </Typography>
-
+            <Typography sx={{ fontWeight: 700 }}>Skills I Can Teach</Typography>
             <Typography variant="caption" color="text.secondary">
               Share your knowledge with other learners.
             </Typography>
@@ -103,7 +79,7 @@ const SkillsSection = ({
 
         <Autocomplete
           multiple
-          options={teachingOptions}
+          options={safeSkills}
           value={selectedTeachingSkills}
           loading={loading}
           disabled={loading}
@@ -117,6 +93,14 @@ const SkillsSection = ({
               selected.map((skill) => skill._id),
             )
           }
+          renderOption={(props, option) => (
+            <li {...props}>
+              <Box className="flex items-center gap-3">
+                <Icon name={option.icon ?? undefined} size={20} />
+                <Typography variant="body2">{option.name}</Typography>
+              </Box>
+            </li>
+          )}
           renderInput={(params) => (
             <TextField
               {...params}
@@ -131,13 +115,14 @@ const SkillsSection = ({
           {selectedTeachingSkills.map((skill) => (
             <Chip
               key={skill._id}
+              icon={<Icon name={skill.icon ?? undefined} size={16} />}
               label={skill.name}
               color="primary"
               variant="outlined"
               onDelete={() =>
                 onChange(
                   "teachingSkills",
-                  values.teachingSkills.filter((id) => id !== skill._id),
+                  safeValues.teachingSkills.filter((id) => id !== skill._id),
                 )
               }
             />
@@ -149,16 +134,10 @@ const SkillsSection = ({
       <Box className="space-y-3 rounded-xl border border-gray-200 p-4 dark:border-gray-700">
         <Box className="flex items-center gap-2">
           <LightbulbOutlined color="secondary" />
-
           <Box>
-            <Typography
-              sx={{
-                fontWeight: 700,
-              }}
-            >
+            <Typography sx={{ fontWeight: 700 }}>
               Skills I Want to Learn
             </Typography>
-
             <Typography variant="caption" color="text.secondary">
               Discover new skills and grow together.
             </Typography>
@@ -167,7 +146,7 @@ const SkillsSection = ({
 
         <Autocomplete
           multiple
-          options={learningOptions}
+          options={safeSkills}
           value={selectedLearningSkills}
           loading={loading}
           disabled={loading}
@@ -181,6 +160,14 @@ const SkillsSection = ({
               selected.map((skill) => skill._id),
             )
           }
+          renderOption={(props, option) => (
+            <li {...props}>
+              <Box className="flex items-center gap-3">
+                <Icon name={option.icon ?? undefined} size={20} />
+                <Typography variant="body2">{option.name}</Typography>
+              </Box>
+            </li>
+          )}
           renderInput={(params) => (
             <TextField
               {...params}
@@ -195,13 +182,14 @@ const SkillsSection = ({
           {selectedLearningSkills.map((skill) => (
             <Chip
               key={skill._id}
+              icon={<Icon name={skill.icon ?? undefined} size={16} />}
               label={skill.name}
               color="secondary"
               variant="outlined"
               onDelete={() =>
                 onChange(
                   "learningSkills",
-                  values.learningSkills.filter((id) => id !== skill._id),
+                  safeValues.learningSkills.filter((id) => id !== skill._id),
                 )
               }
             />
@@ -215,7 +203,6 @@ const SkillsSection = ({
         </Typography>
       )}
 
-      {/* Information */}
       <Typography variant="caption" color="text.secondary">
         You can update your teaching and learning interests anytime from your
         profile settings.

@@ -22,6 +22,7 @@ import EducationSection, { EducationData } from "./EducationSection";
 import SkillsSection, { SkillsData } from "./SkillsSection";
 import SocialLinksSection, { SocialLinksData } from "./SocialLinksSection";
 import ProfileFormActions from "./ProfileFormActions";
+import ProfileCompletionCard from "../ProfileCompletionCard";
 
 const ProfileEdit = () => {
   const { user, setUser, loading: userLoading } = useUser();
@@ -118,10 +119,12 @@ const ProfileEdit = () => {
       college: user.education?.institution || "",
       degree: user.education?.degree || "",
       branch: user.education?.department || "",
-      currentYear: "",
-      graduationYear: graduationYear != null ? String(graduationYear) : "",
-      currentlyStudying:
-        graduationYear != null && graduationYear >= new Date().getFullYear(),
+      currentYear: user.education?.currentYear || "",
+      graduationYear:
+        user.education?.graduationYear != null
+          ? String(user.education.graduationYear)
+          : "",
+      currentlyStudying: user.education?.currentlyStudying ?? false,
     });
 
     setSkills({
@@ -178,28 +181,6 @@ const ProfileEdit = () => {
     }));
   };
 
-  const completionFields = [
-    basicInfo.name,
-    basicInfo.username,
-    basicInfo.dateOfBirth,
-    about,
-    location.country,
-    location.state,
-    location.city,
-    education.college,
-    education.degree,
-    education.branch,
-    education.graduationYear,
-    skills.teachingSkills.length > 0,
-    skills.learningSkills.length > 0,
-  ];
-
-  const completedFields = completionFields.filter(Boolean).length;
-
-  const progress = Math.round(
-    (completedFields / completionFields.length) * 100,
-  );
-
   const handleSubmit = async () => {
     setError("");
 
@@ -230,7 +211,11 @@ const ProfileEdit = () => {
         institution: education.college.trim(),
         degree: education.degree.trim(),
         department: education.branch.trim(),
-        graduationYear: graduationYear ? Number(graduationYear) : null,
+        currentYear: education.currentYear,
+        currentlyStudying: education.currentlyStudying,
+        graduationYear: education.graduationYear
+          ? Number(education.graduationYear)
+          : null,
       },
 
       location: {
@@ -300,8 +285,10 @@ const ProfileEdit = () => {
           <ProfileFormHeader
             title="Edit your profile"
             description="Update your information and let the community know more about you."
-            progress={progress}
+            showProgress={false}
           />
+
+          <ProfileCompletionCard user={user} compact showAction={false} />
 
           <BasicInformation
             values={basicInfo}

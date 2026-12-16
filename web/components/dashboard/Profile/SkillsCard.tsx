@@ -1,13 +1,31 @@
-import { User } from "@/types/user.type";
+import type { User, UserSkill } from "@/types/user.type";
 import { Chip } from "@mui/material";
 
 import LightbulbOutlinedIcon from "@mui/icons-material/LightbulbOutlined";
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
+
 import ProfileSection from "./ProfileSection";
+import Icon from "@/components/dashboard/common/Icon";
 
 interface Props {
   user: User;
 }
+
+const getSkillDetails = (skill: UserSkill) => {
+  if (typeof skill === "string") {
+    return {
+      id: skill,
+      name: skill,
+      icon: null,
+    };
+  }
+
+  return {
+    id: skill._id,
+    name: skill.name,
+    icon: skill.icon ?? null,
+  };
+};
 
 const SkillsCard = ({ user }: Props) => {
   return (
@@ -32,18 +50,27 @@ const SkillsCard = ({ user }: Props) => {
 
         {user.skillsOffered?.length > 0 ? (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {user.skillsOffered.map((skill) => (
-              <Chip
-                key={typeof skill === "string" ? skill : skill._id}
-                label={typeof skill === "string" ? skill : skill.name}
-                sx={{
-                  bgcolor: "#EFF6FF",
-                  color: "#1D4ED8",
-                  fontWeight: 600,
-                  borderRadius: 2,
-                }}
-              />
-            ))}
+            {user.skillsOffered.map((skill) => {
+              const details = getSkillDetails(skill);
+
+              return (
+                <Chip
+                  key={details.id}
+                  label={details.name}
+                  icon={
+                    details.icon ? (
+                      <Icon name={details.icon} size={16} />
+                    ) : undefined
+                  }
+                  sx={{
+                    bgcolor: "#EFF6FF",
+                    color: "#1D4ED8",
+                    fontWeight: 600,
+                    borderRadius: 2,
+                  }}
+                />
+              );
+            })}
           </div>
         ) : (
           <p style={{ color: "#64748B", fontSize: 14, margin: 0 }}>
@@ -68,18 +95,27 @@ const SkillsCard = ({ user }: Props) => {
 
         {user.skillsWanted?.length > 0 ? (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {user.skillsWanted.map((skill) => (
-              <Chip
-                key={typeof skill === "string" ? skill : skill._id}
-                label={typeof skill === "string" ? skill : skill.name}
-                sx={{
-                  bgcolor: "#ECFDF5",
-                  color: "#047857",
-                  fontWeight: 600,
-                  borderRadius: 2,
-                }}
-              />
-            ))}
+            {user.skillsWanted.map((skill) => {
+              const details = getSkillDetails(skill);
+
+              return (
+                <Chip
+                  key={details.id}
+                  label={details.name}
+                  icon={
+                    details.icon ? (
+                      <Icon name={details.icon} size={16} />
+                    ) : undefined
+                  }
+                  sx={{
+                    bgcolor: "#ECFDF5",
+                    color: "#047857",
+                    fontWeight: 600,
+                    borderRadius: 2,
+                  }}
+                />
+              );
+            })}
           </div>
         ) : (
           <p style={{ color: "#64748B", fontSize: 14, margin: 0 }}>

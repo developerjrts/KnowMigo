@@ -2,6 +2,8 @@ export interface Education {
   institution: string;
   degree: string;
   department: string;
+  currentYear: string;
+  currentlyStudying: boolean;
   graduationYear: number | null;
 }
 
@@ -18,12 +20,20 @@ export interface SocialLinks {
   portfolio: string;
 }
 
+export interface SkillGroupReference {
+  _id: string;
+  name: string;
+  icon?: string | null;
+}
+
 export interface SkillReference {
   _id: string;
   name: string;
   slug: string;
   description?: string;
-  category?: string;
+  icon?: string | null;
+  category?: SkillGroupReference | string | null;
+  subCategory?: SkillGroupReference | string | null;
 }
 
 export type UserSkill = string | SkillReference;

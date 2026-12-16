@@ -67,10 +67,14 @@ export const getApprovedSkills = async (req: Request, res: Response) => {
   try {
     const skills = await skillModel
       .find({ status: "approved" })
-      .select("_id name category")
+      .select("_id name icon category subCategory")
       .populate({
         path: "category",
-        select: "name",
+        select: "_id name icon",
+      })
+      .populate({
+        path: "subCategory",
+        select: "_id name icon",
       })
       .sort({ name: 1 });
 
@@ -78,11 +82,37 @@ export const getApprovedSkills = async (req: Request, res: Response) => {
       const category = skill.category as unknown as {
         _id: string;
         name: string;
+        icon: string | null;
+      } | null;
+
+      const subCategory = skill.subCategory as unknown as {
+        _id: string;
+        name: string;
+        icon: string | null;
       } | null;
 
       return {
         _id: skill._id.toString(),
         name: skill.name,
+        icon: skill.icon ?? null,
+
+        category: category
+          ? {
+              _id: category._id.toString(),
+              name: category.name,
+              icon: category.icon ?? null,
+            }
+          : null,
+
+        subCategory: subCategory
+          ? {
+              _id: subCategory._id.toString(),
+              name: subCategory.name,
+              icon: subCategory.icon ?? null,
+            }
+          : null,
+
+        // Preserve compatibility with your existing frontend.
         categoryName: category?.name ?? "Uncategorized",
       };
     });

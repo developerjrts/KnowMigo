@@ -81,6 +81,22 @@ const userSchema = new mongoose.Schema(
         default: "",
         trim: true,
       },
+      currentYear: {
+        type: String,
+        enum: [
+          "First Year",
+          "Second Year",
+          "Third Year",
+          "Fourth Year",
+          "Final Year",
+          "Graduated",
+        ],
+        default: "",
+      },
+      currentlyStudying: {
+        type: Boolean,
+        default: false,
+      },
       degree: {
         type: String,
         default: "",

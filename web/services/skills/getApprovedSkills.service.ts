@@ -1,8 +1,17 @@
 import api from "@/api/api";
 
+export interface SkillGroupOption {
+  _id: string;
+  name: string;
+  icon: string | null;
+}
+
 export interface SkillOption {
   _id: string;
   name: string;
+  icon: string | null;
+  category: SkillGroupOption | null;
+  subCategory: SkillGroupOption | null;
   categoryName: string;
 }
 

@@ -10,6 +10,8 @@ export interface ProfileUpdatePayload {
     institution: string;
     degree: string;
     department: string;
+    currentYear: string;
+    currentlyStudying: boolean;
     graduationYear: number | null;
   };
 
