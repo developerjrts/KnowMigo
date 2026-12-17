@@ -81,9 +81,11 @@ const userSchema = new mongoose.Schema(
         default: "",
         trim: true,
       },
+
       currentYear: {
         type: String,
         enum: [
+          "",
           "First Year",
           "Second Year",
           "Third Year",
@@ -93,6 +95,7 @@ const userSchema = new mongoose.Schema(
         ],
         default: "",
       },
+
       currentlyStudying: {
         type: Boolean,
         default: false,
