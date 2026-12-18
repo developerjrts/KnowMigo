@@ -77,7 +77,7 @@ const ProfileEdit = () => {
       try {
         setSkillsLoading(true);
         const result = await getApprovedSkills();
-        setAvailableSkills(result);
+        setAvailableSkills(result.skills);
       } catch (err) {
         console.error("Skills fetch error:", err);
         setError(

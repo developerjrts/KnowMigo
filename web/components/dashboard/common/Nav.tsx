@@ -10,7 +10,7 @@ const Nav = () => {
   const { user } = useUser();
 
   return (
-    <AppBar position="static" sx={{ boxShadow: "none" }}>
+    <AppBar position="fixed" sx={{ boxShadow: "none" }}>
       <Toolbar
         sx={{ backgroundColor: "#FFF" }}
         className="flex items-center justify-between"
@@ -22,7 +22,7 @@ const Nav = () => {
           onClick={() => router.push("/dashboard")}
         />
 
-        <IconButton>
+        <IconButton onClick={() => router.push("/dashboard/profile")}>
           <Avatar src={user?.avatar ?? undefined} />
         </IconButton>
       </Toolbar>

@@ -1,7 +1,8 @@
 import React from "react";
+import ExploreSkills from "@/components/dashboard/skills/ExploreSkills";
 
 const ExploreSkillsPage = () => {
-  return <div>ExploreSkillsPage</div>;
+  return <ExploreSkills />;
 };
 
 export default ExploreSkillsPage;

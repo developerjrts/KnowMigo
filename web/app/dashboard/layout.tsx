@@ -1,35 +1,68 @@
 "use client";
+
+import { ReactNode } from "react";
+
 import Nav from "@/components/dashboard/common/Nav";
 import Sidebar from "@/components/dashboard/common/Sidabar";
+import MobileNavigation from "@/components/dashboard/common/MobileNavigation";
+
 import { useUser } from "@/context/user.context";
+
 import { Box, CircularProgress } from "@mui/material";
-import { ReactNode } from "react";
 
 const DashboardLayout = ({ children }: { children: ReactNode }) => {
   const { loading } = useUser();
 
   if (loading) {
     return (
-      <Box className="h-screen flex justify-center items-center">
+      <Box className="flex h-screen items-center justify-center">
         <CircularProgress />
       </Box>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
+    <Box className="flex min-h-screen flex-col bg-[#F8FAFC]">
+      {/* Top navigation */}
       <Nav />
 
-      <div className="flex flex-1 min-h-0">
-        <aside className="hidden md:block h-[calc(100vh-64px)] sticky top-16">
+      <Box className="flex min-h-0 flex-1">
+        {/* Desktop sidebar */}
+        <Box
+          component="aside"
+          sx={{
+            display: { xs: "none", md: "block" },
+            height: "calc(100vh - 64px)",
+            position: "sticky",
+            top: 64,
+          }}
+        >
           <Sidebar />
-        </aside>
+        </Box>
 
-        <main className="flex-1 border-t border-l border-gray-200 rounded-md min-w-0 p-2 md:p-6 overflow-x-hidden">
+        {/* Dashboard content */}
+        <Box
+          component="main"
+          className="min-w-0 flex-1 overflow-x-hidden"
+          sx={{
+            p: { xs: 2, sm: 3, md: 4 },
+            pb: {
+              xs: "100px",
+              md: 4,
+            },
+            borderTop: 1,
+            borderLeft: { xs: 0, md: 1 },
+            borderColor: "divider",
+            borderRadius: { xs: 0, md: 2 },
+          }}
+        >
           {children}
-        </main>
-      </div>
-    </div>
+        </Box>
+      </Box>
+
+      {/* Mobile bottom navigation */}
+      <MobileNavigation />
+    </Box>
   );
 };
 
