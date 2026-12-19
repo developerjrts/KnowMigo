@@ -57,14 +57,27 @@ const MobileNavigation = () => {
 
   const [moreOpen, setMoreOpen] = useState(false);
 
-  const isActive = (path: string) =>
-    pathname === path || pathname.startsWith(`${path}/`);
+  // Correctly identifies active routes and nested pages.
+  const isActive = (path: string) => {
+    if (path === "/dashboard") {
+      return pathname === "/dashboard";
+    }
 
+    return pathname === path || pathname.startsWith(`${path}/`);
+  };
+
+  // Find the active bottom navigation item.
   const activeBottomLink = bottomLinks.find((link) => isActive(link.path));
+
+  // Open More automatically for pages not present in bottom navigation.
+  const isMoreActive = !activeBottomLink;
 
   const handleNavigation = (path: string) => {
     setMoreOpen(false);
-    router.push(path);
+
+    if (pathname !== path) {
+      router.push(path);
+    }
   };
 
   const renderSection = (title: string, links: typeof mainLinks) => (
@@ -101,6 +114,9 @@ const MobileNavigation = () => {
                   bgcolor: "#EFF6FF",
                   color: "#2563EB",
                 },
+                "&.Mui-selected:hover": {
+                  bgcolor: "#DBEAFE",
+                },
               }}
             >
               <ListItemIcon
@@ -132,6 +148,7 @@ const MobileNavigation = () => {
 
   return (
     <>
+      {/* Mobile Bottom Navigation */}
       <Box
         sx={{
           display: { xs: "block", md: "none" },
@@ -180,10 +197,14 @@ const MobileNavigation = () => {
             value="more"
             icon={<MenuRoundedIcon />}
             onClick={() => setMoreOpen(true)}
+            sx={{
+              color: isMoreActive ? "#2563EB" : "text.secondary",
+            }}
           />
         </BottomNavigation>
       </Box>
 
+      {/* More Navigation Drawer */}
       <Drawer
         anchor="bottom"
         open={moreOpen}
