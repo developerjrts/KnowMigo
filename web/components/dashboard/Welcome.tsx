@@ -1,24 +1,26 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 import { Box, Button, Card, Typography } from "@mui/material";
+
 import PersonSearchRoundedIcon from "@mui/icons-material/PersonSearchRounded";
 import AddTaskRoundedIcon from "@mui/icons-material/AddTaskRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
+
 import { useUser } from "@/context/user.context";
 
 const Welcome = () => {
-  const pendingRequests = 2;
-
+  const router = useRouter();
   const { user } = useUser();
 
   if (!user) {
-    return (
-      <Box>
-        <Typography>Session expired please sign in again.</Typography>
-      </Box>
-    );
+    return null;
   }
+
+  const firstName = user.name?.trim().split(" ")[0] || "Learner";
 
   return (
     <Card
@@ -37,6 +39,7 @@ const Welcome = () => {
         <Box className="flex flex-col gap-3 max-w-2xl z-10">
           <Box className="flex items-center gap-2">
             <AutoAwesomeRoundedIcon sx={{ color: "#2563EB", fontSize: 19 }} />
+
             <Typography
               sx={{
                 color: "#2563EB",
@@ -59,7 +62,7 @@ const Welcome = () => {
               fontSize: { xs: 25, md: 32 },
             }}
           >
-            Welcome back, {user.name.split(" ")[0]} 👋
+            Welcome back, {firstName}!
           </Typography>
 
           <Typography
@@ -74,32 +77,26 @@ const Welcome = () => {
             new, and grow together with your learning community.
           </Typography>
 
-          <Box
-            className="flex items-center gap-2 mt-2 w-fit rounded-xl px-3 py-2"
+          <Button
+            variant="text"
+            startIcon={<SwapHorizRoundedIcon />}
+            endIcon={<ArrowForwardRoundedIcon />}
+            onClick={() => router.push("/dashboard/requests")}
             sx={{
-              backgroundColor: "#FFFFFF",
-              border: "1px solid #DBEAFE",
+              mt: 1,
+              alignSelf: "flex-start",
+              px: 0,
+              color: "#2563EB",
+              fontWeight: 700,
+              textTransform: "none",
+              "&:hover": {
+                backgroundColor: "transparent",
+                color: "#1D4ED8",
+              },
             }}
           >
-            <Box
-              sx={{
-                width: 8,
-                height: 8,
-                borderRadius: "50%",
-                bgcolor: "#F59E0B",
-              }}
-            />
-
-            <Typography sx={{ fontSize: 13, color: "#475569" }}>
-              You have{" "}
-              <Box component="span" sx={{ fontWeight: 700, color: "#123B70" }}>
-                {pendingRequests} pending requests
-              </Box>{" "}
-              to review
-            </Typography>
-
-            <ArrowForwardRoundedIcon sx={{ fontSize: 16, color: "#2563EB" }} />
-          </Box>
+            Review exchange requests
+          </Button>
         </Box>
 
         <Box className="flex flex-col gap-3 w-full md:w-auto z-10">
@@ -107,6 +104,7 @@ const Welcome = () => {
             variant="contained"
             endIcon={<ArrowForwardRoundedIcon />}
             startIcon={<PersonSearchRoundedIcon />}
+            onClick={() => router.push("/dashboard/students")}
             sx={{
               textTransform: "none",
               fontWeight: 600,
@@ -129,6 +127,7 @@ const Welcome = () => {
           <Button
             variant="outlined"
             startIcon={<AddTaskRoundedIcon />}
+            onClick={() => router.push("/dashboard/my-skills")}
             sx={{
               textTransform: "none",
               fontWeight: 600,
@@ -146,7 +145,7 @@ const Welcome = () => {
               },
             }}
           >
-            Offer New Skill
+            Manage My Skills
           </Button>
         </Box>
       </Box>
