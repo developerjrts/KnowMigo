@@ -31,7 +31,14 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
 
   if (loading || (!user && !error)) {
     return (
-      <Box className="flex min-h-screen items-center justify-center">
+      <Box
+        sx={{
+          height: "100dvh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
         <CircularProgress />
       </Box>
     );
@@ -39,8 +46,16 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
 
   if (!user && error) {
     return (
-      <Box className="flex min-h-screen items-center justify-center p-5">
-        <Box className="w-full max-w-md text-center">
+      <Box
+        sx={{
+          height: "100dvh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          p: 3,
+        }}
+      >
+        <Box sx={{ width: "100%", maxWidth: 420, textAlign: "center" }}>
           <Alert severity="error" sx={{ mb: 3, textAlign: "left" }}>
             {error}
           </Alert>
@@ -73,38 +88,84 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
   }
 
   return (
-    <Box className="flex min-h-screen flex-col bg-[#F8FAFC]">
-      <Nav />
+    <Box
+      sx={{
+        width: "100%",
+        height: "100dvh",
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
+        bgcolor: "#F8FAFC",
+      }}
+    >
+      {/* Header: connected directly to sidebar */}
+      <Box
+        component="header"
+        sx={{
+          width: "100%",
+          height: 64,
+          minHeight: 64,
+          flexShrink: 0,
+          bgcolor: "#FFFFFF",
+          position: "relative",
+          zIndex: 1100,
+        }}
+      >
+        <Nav />
+      </Box>
 
-      <Box className="flex min-h-0 flex-1">
+      {/* Dashboard body */}
+      <Box
+        sx={{
+          display: "flex",
+          flex: 1,
+          minHeight: 0,
+          width: "100%",
+          overflow: "hidden",
+          bgcolor: "#F8FAFC",
+        }}
+      >
+        {/* Desktop sidebar */}
         <Box
           component="aside"
           sx={{
             display: { xs: "none", md: "block" },
-            height: "calc(100vh - 64px)",
-            position: "sticky",
-            top: 64,
+            width: 260,
+            minWidth: 260,
+            height: "100%",
+            flexShrink: 0,
+            overflow: "hidden",
+            bgcolor: "#FFFFFF",
+            borderRight: "1px solid #E2E8F0",
           }}
         >
           <Sidebar />
         </Box>
 
+        {/* Main content: only this area scrolls */}
         <Box
           component="main"
-          className="min-w-0 flex-1 overflow-x-hidden border-t border-l border-gray-400 rounded-lg"
+          className="border-t border-l border-gray-400 border rounded-tl-lg"
           sx={{
+            flex: 1,
+            minWidth: 0,
+            minHeight: 0,
+            height: "100%",
+            overflowY: "auto",
+            overflowX: "hidden",
+            bgcolor: "#3b82f61a",
             p: { xs: 2, sm: 3, md: 4 },
             pb: { xs: "100px", md: 4 },
-            // borderTop: 1,
-            // borderLeft: { xs: 0, md: 1 },
-            // borderColor: "#acacac",
-            // borderRadius: { xs: 0, md: 2 },
+
+            overscrollBehaviorY: "contain",
+            WebkitOverflowScrolling: "touch",
           }}
         >
           {children}
         </Box>
       </Box>
 
+      {/* Mobile bottom navigation */}
       <MobileNavigation />
     </Box>
   );
