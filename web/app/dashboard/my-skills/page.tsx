@@ -1,7 +1,7 @@
-import React from "react";
+import MySkills from "@/components/dashboard/my-skills/MySkills";
 
 const MySkillsPage = () => {
-  return <div>MySkillsPage</div>;
+  return <MySkills />;
 };
 
 export default MySkillsPage;

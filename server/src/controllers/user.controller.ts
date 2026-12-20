@@ -491,3 +491,234 @@ export const updateProfile = async (
     });
   }
 };
+
+// --------------------------------------------------
+// GET MY SKILLS
+// GET /user/skills
+// --------------------------------------------------
+
+export const getMySkills = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const user = req.user;
+
+    if (!user) {
+      return res.status(401).json({
+        status: false,
+        message: "Unauthorized. Please sign in again.",
+      });
+    }
+
+    const updatedUser = await userModel
+      .findById(user._id)
+      .select("skillsOffered skillsWanted")
+      .populate(skillPopulation);
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        status: false,
+        message: "User not found.",
+      });
+    }
+
+    return res.status(200).json({
+      status: true,
+      message: "My skills fetched successfully.",
+      skills: {
+        offered: updatedUser.skillsOffered,
+        wanted: updatedUser.skillsWanted,
+      },
+    });
+  } catch (error) {
+    console.error("Get my skills error:", error);
+
+    return res.status(500).json({
+      status: false,
+      message: "Unable to fetch your skills.",
+    });
+  }
+};
+
+// --------------------------------------------------
+// ADD MY SKILL
+// POST /user/skills
+// --------------------------------------------------
+
+export const addMySkill = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const user = req.user;
+
+    if (!user) {
+      return res.status(401).json({
+        status: false,
+        message: "Unauthorized. Please sign in again.",
+      });
+    }
+
+    const { skillId, type } = req.body;
+
+    // Validate request body.
+    if (
+      typeof skillId !== "string" ||
+      !mongoose.Types.ObjectId.isValid(skillId)
+    ) {
+      return res.status(400).json({
+        status: false,
+        message: "Please provide a valid skill ID.",
+      });
+    }
+
+    if (!["offered", "wanted"].includes(type)) {
+      return res.status(400).json({
+        status: false,
+        message: "Type must be either offered or wanted.",
+      });
+    }
+
+    // Only approved skills from active categories
+    // and active subcategories can be selected.
+    const skill = await skillModel
+      .findOne({
+        _id: skillId,
+        status: "approved",
+      })
+      .populate({
+        path: "category",
+        match: { status: "active" },
+        select: "_id",
+      })
+      .populate({
+        path: "subCategory",
+        match: { status: "active" },
+        select: "_id",
+      });
+
+    if (!skill || !skill.category || !skill.subCategory) {
+      return res.status(404).json({
+        status: false,
+        message: "Skill not found or unavailable.",
+      });
+    }
+
+    const field = type === "offered" ? "skillsOffered" : "skillsWanted";
+
+    // $addToSet prevents duplicate skill references.
+    const updatedUser = await userModel
+      .findByIdAndUpdate(
+        user._id,
+        {
+          $addToSet: {
+            [field]: skill._id,
+          },
+        },
+        {
+          new: true,
+          runValidators: true,
+        },
+      )
+      .populate(skillPopulation);
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        status: false,
+        message: "User not found.",
+      });
+    }
+
+    return res.status(200).json({
+      status: true,
+      message: "Skill added successfully.",
+      skills: {
+        offered: updatedUser.skillsOffered,
+        wanted: updatedUser.skillsWanted,
+      },
+    });
+  } catch (error) {
+    console.error("Add my skill error:", error);
+
+    return res.status(500).json({
+      status: false,
+      message: "Unable to add skill.",
+    });
+  }
+};
+
+// --------------------------------------------------
+// REMOVE MY SKILL
+// DELETE /user/skills/:skillId
+// --------------------------------------------------
+
+export const removeMySkill = async (
+  req: AuthenticatedRequest,
+  res: Response,
+) => {
+  try {
+    const user = req.user;
+
+    if (!user) {
+      return res.status(401).json({
+        status: false,
+        message: "Unauthorized. Please sign in again.",
+      });
+    }
+
+    const { skillId } = req.params;
+    const { type } = req.query;
+
+    if (
+      typeof skillId !== "string" ||
+      !mongoose.Types.ObjectId.isValid(skillId)
+    ) {
+      return res.status(400).json({
+        status: false,
+        message: "Please provide a valid skill ID.",
+      });
+    }
+
+    if (typeof type !== "string" || !["offered", "wanted"].includes(type)) {
+      return res.status(400).json({
+        status: false,
+        message: "Type must be either offered or wanted.",
+      });
+    }
+
+    const field = type === "offered" ? "skillsOffered" : "skillsWanted";
+
+    // $pull removes only the selected skill.
+    const updatedUser = await userModel
+      .findByIdAndUpdate(
+        user._id,
+        {
+          $pull: {
+            [field]: new mongoose.Types.ObjectId(skillId),
+          },
+        },
+        {
+          new: true,
+        },
+      )
+      .populate(skillPopulation);
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        status: false,
+        message: "User not found.",
+      });
+    }
+
+    return res.status(200).json({
+      status: true,
+      message: "Skill removed successfully.",
+      skills: {
+        offered: updatedUser.skillsOffered,
+        wanted: updatedUser.skillsWanted,
+      },
+    });
+  } catch (error) {
+    console.error("Remove my skill error:", error);
+
+    return res.status(500).json({
+      status: false,
+      message: "Unable to remove skill.",
+    });
+  }
+};

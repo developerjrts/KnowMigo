@@ -10,7 +10,7 @@ const Nav = () => {
   const { user } = useUser();
 
   return (
-    <AppBar position="fixed" sx={{ boxShadow: "none" }}>
+    <AppBar position="static" sx={{ boxShadow: "none" }}>
       <Toolbar
         sx={{ backgroundColor: "#FFF" }}
         className="flex items-center justify-between"
