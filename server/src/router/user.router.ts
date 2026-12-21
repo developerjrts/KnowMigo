@@ -23,4 +23,9 @@ userRouter
 // Explore Students
 userRouter.route("/students").get(protect, userController.getStudents);
 
+// Student Profile
+userRouter
+  .route("/students/:studentId")
+  .get(protect, userController.getStudentById);
+
 export default userRouter;

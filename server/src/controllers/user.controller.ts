@@ -863,3 +863,62 @@ export const getStudents = async (req: AuthenticatedRequest, res: Response) => {
     });
   }
 };
+
+// --------------------------------------------------
+// GET STUDENT PROFILE
+// GET /user/students/:studentId
+// --------------------------------------------------
+
+export const getStudentById = async (
+  req: AuthenticatedRequest,
+  res: Response,
+) => {
+  try {
+    const { studentId } = req.params;
+
+    // Validate student ID
+    if (
+      typeof studentId !== "string" ||
+      !mongoose.Types.ObjectId.isValid(studentId)
+    ) {
+      return res.status(400).json({
+        status: false,
+        message: "Invalid student ID.",
+      });
+    }
+
+    // Fetch only verified, public and active student profiles
+    const student = await userModel
+      .findOne({
+        _id: studentId,
+        isVerified: true,
+        visibility: "public",
+        accountStatus: "active",
+      })
+      .select(
+        "name username avatar coverImage bio education location skillsOffered skillsWanted socialLinks stats createdAt",
+      )
+      .populate(skillPopulation)
+      .lean();
+
+    if (!student) {
+      return res.status(404).json({
+        status: false,
+        message: "Student profile not found or unavailable.",
+      });
+    }
+
+    return res.status(200).json({
+      status: true,
+      message: "Student profile fetched successfully.",
+      student,
+    });
+  } catch (error) {
+    console.error("Get student profile error:", error);
+
+    return res.status(500).json({
+      status: false,
+      message: "Unable to fetch student profile.",
+    });
+  }
+};

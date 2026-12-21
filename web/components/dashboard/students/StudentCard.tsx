@@ -9,6 +9,8 @@ import {
   Typography,
 } from "@mui/material";
 
+import Link from "next/link";
+
 import type { Student } from "@/services/user/getStudents.service";
 
 interface StudentCardProps {
@@ -19,9 +21,9 @@ interface StudentCardProps {
 const StudentCard = ({ student, onClick }: StudentCardProps) => {
   return (
     <Card
-      variant="outlined"
-      onClick={() => onClick?.(student)}
-      className="h-full cursor-pointer transition-all hover:-translate-y-1 hover:shadow-md"
+      component={Link}
+      href={`/dashboard/students/${student._id}`}
+      className="cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
     >
       <CardContent className="flex h-full flex-col gap-4">
         {/* Student information */}
