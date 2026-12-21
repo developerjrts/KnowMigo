@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { Box, Card, CardContent, Stack, Typography } from "@mui/material";
 import { BookOpen, GraduationCap, Star, Trophy, Users } from "lucide-react";
 
@@ -47,46 +46,48 @@ const StudentStats = ({ stats }: StudentStatsProps) => {
   ];
 
   return (
-    <Box>
-      <Typography
-        variant="h6"
-        sx={{
-          fontWeight: 700,
-        }}
-        className="mb-4"
-      >
+    <Box className="w-full min-w-0">
+      <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
         Learning Activity
       </Typography>
 
-      <Box className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {statItems.map((item) => (
+      <Box className="grid w-full grid-cols-2 gap-3">
+        {statItems.map((item, index) => (
           <Card
             key={item.label}
             variant="outlined"
-            className="rounded-2xl border-gray-200 dark:border-gray-800"
+            sx={{
+              minWidth: 0,
+              borderRadius: 3,
+              borderColor: "divider",
+              bgcolor: "background.paper",
+              gridColumn: index === statItems.length - 1 ? "1 / -1" : "auto",
+            }}
           >
-            <CardContent className="p-4">
-              <Stack spacing={2}>
-                <Box className="text-primary">{item.icon}</Box>
+            <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
+              <Stack spacing={1.5}>
+                <Box sx={{ color: "primary.main" }}>{item.icon}</Box>
 
-                <Box>
-                  <Typography
-                    variant="h5"
-                    sx={{
-                      fontWeight: 700,
-                    }}
-                  >
-                    {item.value}
-                  </Typography>
+                <Typography
+                  variant="h5"
+                  sx={{
+                    fontWeight: 800,
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {item.value}
+                </Typography>
 
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    className="mt-1 block"
-                  >
-                    {item.label}
-                  </Typography>
-                </Box>
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{
+                    lineHeight: 1.4,
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {item.label}
+                </Typography>
               </Stack>
             </CardContent>
           </Card>

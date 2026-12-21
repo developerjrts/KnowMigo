@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { Avatar, Box, Button, Chip, Stack, Typography } from "@mui/material";
 import { ArrowLeft, MapPin, GraduationCap, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -47,35 +46,53 @@ const StudentProfileHeader = ({ student }: StudentProfileHeaderProps) => {
     .join(" • ");
 
   return (
-    <Box className="w-full">
+    <Box className="w-full min-w-0">
       <Button
         startIcon={<ArrowLeft size={18} />}
         onClick={() => router.push("/dashboard/students")}
-        className="mb-5 normal-case"
-        sx={{ color: "text.secondary" }}
+        sx={{ mb: 2, textTransform: "none" }}
       >
         Back to Students
       </Button>
 
-      <Box className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-        <Box className="h-28 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 sm:h-36" />
+      <Box
+        sx={{
+          overflow: "hidden",
+          borderRadius: 3,
+          border: "1px solid",
+          borderColor: "divider",
+          bgcolor: "background.paper",
+          color: "text.primary",
+        }}
+      >
+        {/* Cover */}
+        <Box className="relative h-28 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 sm:h-36">
+          <Box className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
+        </Box>
 
+        {/* Profile information */}
         <Box className="px-5 pb-6 sm:px-8">
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={2.5}
-            sx={{ alignItems: { xs: "flex-start", sm: "flex-end" } }}
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: { xs: "column", sm: "row" },
+              alignItems: { xs: "flex-start", sm: "flex-end" },
+              gap: 2.5,
+            }}
             className="-mt-12"
           >
             <Avatar
               src={student.avatar || undefined}
               alt={student.name}
               sx={{
-                width: 104,
-                height: 104,
-                border: "4px solid white",
+                width: { xs: 88, sm: 108 },
+                height: { xs: 88, sm: 108 },
+                border: "4px solid",
+                borderColor: "background.paper",
                 bgcolor: "primary.main",
+                color: "#fff",
                 fontSize: 36,
+                flexShrink: 0,
               }}
             >
               {student.name?.charAt(0)?.toUpperCase() || (
@@ -83,11 +100,13 @@ const StudentProfileHeader = ({ student }: StudentProfileHeaderProps) => {
               )}
             </Avatar>
 
-            <Box className="min-w-0 flex-1 sm:pb-2">
+            <Box className="min-w-0 flex-1 pb-1">
               <Typography
                 variant="h5"
                 sx={{
-                  fontWeight: 700,
+                  fontWeight: 800,
+                  color: "text.primary",
+                  overflowWrap: "anywhere",
                 }}
               >
                 {student.name}
@@ -95,8 +114,7 @@ const StudentProfileHeader = ({ student }: StudentProfileHeaderProps) => {
 
               <Typography
                 variant="body2"
-                color="text.secondary"
-                className="mt-0.5"
+                sx={{ color: "text.secondary", mt: 0.5 }}
               >
                 @{student.username}
               </Typography>
@@ -107,29 +125,37 @@ const StudentProfileHeader = ({ student }: StudentProfileHeaderProps) => {
               color="primary"
               variant="outlined"
               size="small"
-              className="sm:mb-2"
+              sx={{ mb: { xs: 0, sm: 1 } }}
             />
-          </Stack>
+          </Box>
 
           {student.bio && (
             <Typography
               variant="body1"
-              color="text.secondary"
-              className="mt-5 max-w-3xl whitespace-pre-wrap"
+              sx={{
+                mt: 3,
+                color: "text.secondary",
+                maxWidth: 850,
+                whiteSpace: "pre-wrap",
+                overflowWrap: "anywhere",
+              }}
             >
               {student.bio}
             </Typography>
           )}
 
-          <Stack
-            direction="row"
-            spacing={2.5}
-            className="mt-5"
-            sx={{ flexWrap: "wrap" }}
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: { xs: "column", sm: "row" },
+              gap: 2.5,
+              mt: 3,
+              flexWrap: "wrap",
+            }}
           >
             {location && (
               <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-                <MapPin size={17} className="text-gray-500" />
+                <MapPin size={17} />
                 <Typography variant="body2" color="text.secondary">
                   {location}
                 </Typography>
@@ -138,16 +164,20 @@ const StudentProfileHeader = ({ student }: StudentProfileHeaderProps) => {
 
             {education && (
               <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-                <GraduationCap size={18} className="text-gray-500" />
+                <GraduationCap size={18} />
                 <Typography variant="body2" color="text.secondary">
                   {education}
                 </Typography>
               </Stack>
             )}
-          </Stack>
+          </Box>
 
           {student.education?.institution && (
-            <Typography variant="body2" color="text.secondary" className="mt-2">
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ mt: 2, overflowWrap: "anywhere" }}
+            >
               {student.education.institution}
               {student.education.currentYear
                 ? ` • ${student.education.currentYear}`

@@ -50,12 +50,18 @@ interface StudentProfileProps {
 
 const StudentProfile = ({ student }: StudentProfileProps) => {
   return (
-    <Box className="w-full space-y-6">
+    <Box className="mx-auto w-full max-w-[1500px] min-w-0 space-y-6">
       <StudentProfileHeader student={student} />
 
-      <Grid container spacing={3}>
-        <Grid size={{ xs: 12, md: 8 }}>
-          <Box className="space-y-6">
+      <Grid
+        container
+        spacing={3}
+        sx={{
+          alignItems: "flex-start",
+        }}
+      >
+        <Grid size={{ xs: 12, lg: 8 }} sx={{ minWidth: 0 }}>
+          <Box className="flex min-w-0 flex-col gap-6">
             <StudentProfileInfo
               education={student.education}
               location={student.location}
@@ -68,7 +74,7 @@ const StudentProfile = ({ student }: StudentProfileProps) => {
           </Box>
         </Grid>
 
-        <Grid size={{ xs: 12, md: 4 }}>
+        <Grid size={{ xs: 12, lg: 4 }} sx={{ minWidth: 0 }}>
           <StudentStats stats={student.stats} />
         </Grid>
       </Grid>
