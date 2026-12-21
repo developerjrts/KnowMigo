@@ -1,7 +1,8 @@
+import ExploreStudents from "@/components/dashboard/students/ExploreStudents";
 import React from "react";
 
 const FindStudentsPage = () => {
-  return <div>FindStudentsPage</div>;
+  return <ExploreStudents />;
 };
 
 export default FindStudentsPage;

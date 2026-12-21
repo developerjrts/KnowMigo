@@ -8,6 +8,10 @@ type AuthenticatedRequest = Request & {
   user?: any;
 };
 
+const escapeRegex = (value: string): string => {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
+
 const skillPopulation = [
   {
     path: "skillsOffered",
@@ -719,6 +723,143 @@ export const removeMySkill = async (
     return res.status(500).json({
       status: false,
       message: "Unable to remove skill.",
+    });
+  }
+};
+
+// --------------------------------------------------
+// EXPLORE STUDENTS
+// GET /user/students
+// Supports search, skill, type, page and limit.
+// --------------------------------------------------
+
+export const getStudents = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const search =
+      typeof req.query.search === "string" ? req.query.search.trim() : "";
+
+    const skill =
+      typeof req.query.skill === "string" ? req.query.skill.trim() : "";
+
+    const type = typeof req.query.type === "string" ? req.query.type : "all";
+
+    const pageValue = Number(req.query.page ?? 1);
+    const limitValue = Number(req.query.limit ?? 12);
+
+    if (
+      !Number.isInteger(pageValue) ||
+      pageValue < 1 ||
+      !Number.isInteger(limitValue) ||
+      limitValue < 1
+    ) {
+      return res.status(400).json({
+        status: false,
+        message: "Page and limit must be positive integers.",
+      });
+    }
+
+    if (!["all", "offered", "wanted"].includes(type)) {
+      return res.status(400).json({
+        status: false,
+        message: "Type must be all, offered or wanted.",
+      });
+    }
+
+    if (skill && !mongoose.Types.ObjectId.isValid(skill)) {
+      return res.status(400).json({
+        status: false,
+        message: "Invalid skill ID.",
+      });
+    }
+
+    const page = pageValue;
+    const limit = Math.min(limitValue, 50);
+
+    const filter: Record<string, any> = {
+      _id: { $ne: req.user._id },
+      isVerified: true,
+      visibility: "public",
+      accountStatus: "active",
+    };
+
+    const conditions: Record<string, any>[] = [];
+
+    // Search by name or username.
+    if (search) {
+      const searchRegex = new RegExp(escapeRegex(search), "i");
+
+      conditions.push({
+        $or: [{ name: searchRegex }, { username: searchRegex }],
+      });
+    }
+
+    // Filter students by skill.
+    if (skill) {
+      const skillObjectId = new mongoose.Types.ObjectId(skill);
+
+      if (type === "offered") {
+        conditions.push({
+          skillsOffered: skillObjectId,
+        });
+      } else if (type === "wanted") {
+        conditions.push({
+          skillsWanted: skillObjectId,
+        });
+      } else {
+        conditions.push({
+          $or: [
+            { skillsOffered: skillObjectId },
+            { skillsWanted: skillObjectId },
+          ],
+        });
+      }
+    }
+
+    if (conditions.length) {
+      filter.$and = conditions;
+    }
+
+    const [students, total] = await Promise.all([
+      userModel
+        .find(filter)
+        .select(
+          "name username avatar bio education location skillsOffered skillsWanted stats createdAt",
+        )
+        .populate({
+          path: "skillsOffered",
+          select: "name slug icon",
+        })
+        .populate({
+          path: "skillsWanted",
+          select: "name slug icon",
+        })
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+
+      userModel.countDocuments(filter),
+    ]);
+
+    return res.status(200).json({
+      status: true,
+      message: "Students fetched successfully.",
+      students,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        hasNextPage: page * limit < total,
+        hasPreviousPage: page > 1,
+      },
+    });
+  } catch (error) {
+    console.error("Get students error:", error);
+
+    return res.status(500).json({
+      status: false,
+      message: "Unable to fetch students.",
     });
   }
 };

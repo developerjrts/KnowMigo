@@ -20,4 +20,7 @@ userRouter
   .route("/skills/:skillId")
   .delete(protect, userController.removeMySkill);
 
+// Explore Students
+userRouter.route("/students").get(protect, userController.getStudents);
+
 export default userRouter;
