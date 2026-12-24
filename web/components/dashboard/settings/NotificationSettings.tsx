@@ -3,7 +3,7 @@ import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNone
 
 const NotificationSettings = () => {
   return (
-    <Box className="space-y-6 text-[#FFF]">
+    <Box className="space-y-6">
       <Box>
         <Typography
           variant="h6"

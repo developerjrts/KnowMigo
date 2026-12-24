@@ -12,12 +12,17 @@ import {
 } from "@mui/material";
 
 import StudentProfile from "@/components/dashboard/students/StudentProfile/StudentProfile";
+
 import { getStudentProfile } from "@/services/user/getStudentProfile.service";
 import type { StudentProfileData } from "@/services/user/getStudentProfile.service";
+
+import { useUser } from "@/context/user.context";
 
 const StudentProfilePage = () => {
   const params = useParams<{ id: string }>();
   const router = useRouter();
+
+  const { user: currentUser } = useUser();
 
   const studentId = params.id;
 
@@ -55,6 +60,7 @@ const StudentProfilePage = () => {
     return (
       <Box className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
         <CircularProgress />
+
         <Typography variant="body2" color="text.secondary">
           Loading student profile...
         </Typography>
@@ -82,12 +88,15 @@ const StudentProfilePage = () => {
     );
   }
 
+  const isOwnProfile = currentUser?._id === student._id;
+
   return (
     <Box className="w-full p-4 md:p-6">
       <StudentProfile
         student={
           student as React.ComponentProps<typeof StudentProfile>["student"]
         }
+        isOwnProfile={isOwnProfile}
       />
     </Box>
   );

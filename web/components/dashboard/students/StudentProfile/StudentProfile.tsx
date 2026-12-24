@@ -46,12 +46,16 @@ interface StudentProfileData {
 
 interface StudentProfileProps {
   student: StudentProfileData;
+  isOwnProfile?: boolean;
 }
 
-const StudentProfile = ({ student }: StudentProfileProps) => {
+const StudentProfile = ({
+  student,
+  isOwnProfile = false,
+}: StudentProfileProps) => {
   return (
     <Box className="mx-auto w-full max-w-[1500px] min-w-0 space-y-6">
-      <StudentProfileHeader student={student} />
+      <StudentProfileHeader student={student} isOwnProfile={isOwnProfile} />
 
       <Grid
         container

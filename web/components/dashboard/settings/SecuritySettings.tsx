@@ -21,7 +21,7 @@ const SecuritySettings = () => {
   }
 
   return (
-    <Box className="space-y-6 text-[#FFF]">
+    <Box className="space-y-6">
       <Box>
         <Typography
           variant="h6"

@@ -1,8 +1,16 @@
 "use client";
 
+import { useState } from "react";
+
 import { Avatar, Box, Button, Chip, Stack, Typography } from "@mui/material";
+
 import { ArrowLeft, MapPin, GraduationCap, UserRound } from "lucide-react";
+
+import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
+
 import { useRouter } from "next/navigation";
+
+import ExchangeRequestDialog from "./ExchangeRequestDialog";
 
 interface StudentEducation {
   institution?: string;
@@ -18,6 +26,13 @@ interface StudentLocation {
   country?: string;
 }
 
+interface StudentSkill {
+  _id: string;
+  name: string;
+  slug: string;
+  icon?: string | null;
+}
+
 interface StudentProfileHeaderProps {
   student: {
     _id: string;
@@ -27,11 +42,18 @@ interface StudentProfileHeaderProps {
     bio?: string;
     education?: StudentEducation;
     location?: StudentLocation;
+    skillsOffered: StudentSkill[];
   };
+  isOwnProfile: boolean;
 }
 
-const StudentProfileHeader = ({ student }: StudentProfileHeaderProps) => {
+const StudentProfileHeader = ({
+  student,
+  isOwnProfile,
+}: StudentProfileHeaderProps) => {
   const router = useRouter();
+
+  const [requestDialogOpen, setRequestDialogOpen] = useState(false);
 
   const location = [
     student.location?.city,
@@ -120,13 +142,37 @@ const StudentProfileHeader = ({ student }: StudentProfileHeaderProps) => {
               </Typography>
             </Box>
 
-            <Chip
-              label="KnowMigo Student"
-              color="primary"
-              variant="outlined"
-              size="small"
-              sx={{ mb: { xs: 0, sm: 1 } }}
-            />
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={1.5}
+              sx={{
+                alignItems: { xs: "flex-start", sm: "center" },
+                mb: { xs: 0, sm: 1 },
+              }}
+            >
+              <Chip
+                label="KnowMigo Student"
+                color="primary"
+                variant="outlined"
+                size="small"
+              />
+
+              {!isOwnProfile && (
+                <Button
+                  variant="contained"
+                  startIcon={<SwapHorizRoundedIcon />}
+                  onClick={() => setRequestDialogOpen(true)}
+                  disabled={!student.skillsOffered?.length}
+                  sx={{
+                    borderRadius: 2,
+                    textTransform: "none",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Request Exchange
+                </Button>
+              )}
+            </Stack>
           </Box>
 
           {student.bio && (
@@ -156,6 +202,7 @@ const StudentProfileHeader = ({ student }: StudentProfileHeaderProps) => {
             {location && (
               <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                 <MapPin size={17} />
+
                 <Typography variant="body2" color="text.secondary">
                   {location}
                 </Typography>
@@ -165,6 +212,7 @@ const StudentProfileHeader = ({ student }: StudentProfileHeaderProps) => {
             {education && (
               <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                 <GraduationCap size={18} />
+
                 <Typography variant="body2" color="text.secondary">
                   {education}
                 </Typography>
@@ -189,6 +237,14 @@ const StudentProfileHeader = ({ student }: StudentProfileHeaderProps) => {
           )}
         </Box>
       </Box>
+
+      <ExchangeRequestDialog
+        open={requestDialogOpen}
+        recipientId={student._id}
+        recipientName={student.name}
+        recipientSkills={student.skillsOffered ?? []}
+        onClose={() => setRequestDialogOpen(false)}
+      />
     </Box>
   );
 };
