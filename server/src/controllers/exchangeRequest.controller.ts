@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import mongoose from "mongoose";
+import createNotification from "../utils/create.notification.js";
 
 import exchangeRequestModel, {
   type IExchangeRequest,
@@ -169,6 +170,16 @@ export const createExchangeRequest = async (
       skillToLearn,
       skillOffered,
       message: message?.trim() ?? "",
+    });
+
+    await createNotification({
+      recipient: recipientId,
+      sender: requesterId,
+      type: "exchange_request",
+      title: "New Exchange Request",
+      message: `${requester.name} sent you an exchange request.`,
+      link: "/dashboard/requests",
+      relatedRequest: exchangeRequest._id,
     });
 
     const populatedRequest = await exchangeRequestModel
@@ -405,6 +416,22 @@ const respondToExchangeRequest = async (
         message: "This request was already processed.",
       });
     }
+
+    await createNotification({
+      recipient: existingRequest.requester,
+      sender: userId,
+      type: action === "accepted" ? "request_accepted" : "request_rejected",
+      title:
+        action === "accepted"
+          ? "Exchange Request Accepted"
+          : "Exchange Request Rejected",
+      message:
+        action === "accepted"
+          ? "Your exchange request has been accepted."
+          : "Your exchange request has been rejected.",
+      link: "/dashboard/requests",
+      relatedRequest: existingRequest._id,
+    });
 
     return res.status(200).json({
       status: true,
