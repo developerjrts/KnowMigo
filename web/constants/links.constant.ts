@@ -10,6 +10,7 @@ import HistoryIcon from "@mui/icons-material/History";
 import ContactMailIcon from "@mui/icons-material/ContactMail";
 import SettingsIcon from "@mui/icons-material/Settings";
 import NotificationsNoneRoundedIcon from "@mui/icons-material/NotificationsNoneRounded";
+import ChatRoundedIcon from "@mui/icons-material/ChatRounded";
 
 export const mainLinks = [
   {
@@ -44,6 +45,11 @@ export const learningLinks = [
     title: "My Session",
     path: "/dashboard/sessions",
     icon: CalendarTodayIcon,
+  },
+  {
+    title: "Messages",
+    path: "/dashboard/messages",
+    icon: ChatRoundedIcon,
   },
   {
     title: "Learning History",

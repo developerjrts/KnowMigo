@@ -36,10 +36,9 @@ const HeroSection = () => {
             Start Exchanging Skills
           </Button>
           <Button
-            sx={{
-              textTransform: "none",
-            }}
+            sx={{ textTransform: "none" }}
             variant="outlined"
+            onClick={() => router.push("/working")}
           >
             Explore How it Works
           </Button>
