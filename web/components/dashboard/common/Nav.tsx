@@ -12,6 +12,8 @@ import {
   IconButton,
   Toolbar,
   Tooltip,
+  Box,
+  Typography,
 } from "@mui/material";
 
 import NotificationsNoneRoundedIcon from "@mui/icons-material/NotificationsNoneRounded";

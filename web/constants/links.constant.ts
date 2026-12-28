@@ -3,6 +3,14 @@ import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import VerifiedIcon from "@mui/icons-material/Verified";
 
+import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
+import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
+import HistoryIcon from "@mui/icons-material/History";
+
+import ContactMailIcon from "@mui/icons-material/ContactMail";
+import SettingsIcon from "@mui/icons-material/Settings";
+import NotificationsNoneRoundedIcon from "@mui/icons-material/NotificationsNoneRounded";
+
 export const mainLinks = [
   {
     title: "Dashboard",
@@ -26,10 +34,6 @@ export const mainLinks = [
   },
 ];
 
-import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import HistoryIcon from "@mui/icons-material/History";
-
 export const learningLinks = [
   {
     title: "Exchange Request",
@@ -48,14 +52,16 @@ export const learningLinks = [
   },
 ];
 
-import ContactMailIcon from "@mui/icons-material/ContactMail";
-import SettingsIcon from "@mui/icons-material/Settings";
-
 export const accountLinks = [
   {
     title: "My Profile",
     path: "/dashboard/profile",
     icon: ContactMailIcon,
+  },
+  {
+    title: "Notifications",
+    path: "/dashboard/notifications",
+    icon: NotificationsNoneRoundedIcon,
   },
   {
     title: "Settings",

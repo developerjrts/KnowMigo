@@ -7,6 +7,7 @@ import subCategoryRouter from "./sub.category.router.js";
 import skillRouter from "./skill.router.js";
 import exchangeRequestRouter from "./exchangeRequest.router.js";
 import notificationRouter from "./notification.router.js";
+import sessionRouter from "./session.router.js";
 
 const router = createRouter();
 
@@ -18,5 +19,6 @@ router.use("/admin", adminRouter);
 router.use("/subcategories", subCategoryRouter);
 router.use("/requests", exchangeRequestRouter);
 router.use("/notifications", notificationRouter);
+router.use("/sessions", sessionRouter);
 
 export default router;
