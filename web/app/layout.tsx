@@ -25,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+<meta name="google-site-verification" content="rrk_-incHUfYYFi3DrVYtkO3YrZgiWf3FKRiFT_nq6Q" />
       <body className="min-h-full text-[#222] flex flex-col">
         <UserProvider>{children}</UserProvider>
         <Toaster />
